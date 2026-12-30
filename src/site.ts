@@ -26,6 +26,5 @@ export const about = {
 export const areas: { id: string; name: string; text: string; figure: FigureName }[] = [
   { id: 'games', name: 'Games', text: 'Small games to play in the browser, built from the first idea to the last pixel with AI.', figure: 'pawn' },
   { id: 'learning', name: 'Learning', text: 'What if practising felt like playing? Ideas for making school subjects more fun.', figure: 'abacus' },
-  { id: 'notes', name: 'Notes', text: 'What worked, what did not, and what to try next.', figure: 'page' },
   { id: 'life-science', name: 'Life science', text: 'A small side track into biology and health, made easier to grasp.', figure: 'helix' },
 ];
