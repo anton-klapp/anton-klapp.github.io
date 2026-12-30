@@ -1,6 +1,6 @@
 /* ---------- Foundations ---------- */
 :root {
-  --ink: #101a2b; --soft: #5d6779; --paper: #faf7f2; --line: #e3dfd8; --tint: #f3efe8; --blue: #2c5a94; --navy: #0a1a35;
+  --ink: #101a2b; --soft: #5d6779; --paper: #fff; --line: #dde1e7; --tint: #f3f5f7; --blue: #2c5a94; --navy: #0a1a35;
   --edge: clamp(20px, 2.5vw, 40px);
   --bar: clamp(80px, 6.4vw, 96px);
   --round: clamp(14px, 1.3vw, 20px);

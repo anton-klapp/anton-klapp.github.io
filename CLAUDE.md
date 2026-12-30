@@ -41,7 +41,7 @@ Short, for visitors who know nothing about the site. UK English, plain and confi
 
 ## Look
 
-- A warm off-white (`--paper`), near-black and calm blues. No bright accent colour.
+- White (`--paper`), near-black and calm blues. Anton saw a warm off-white and chose white. No bright accent colour.
 - All sizes come from the type scale at the top of `src/styles/site.css`. Do not add one-off sizes.
 - Run titles and summaries through `tidy()` in `src/text.ts`: it prevents a lone word on the last line.
 - No cartoons, icons in circles, gradients or stock photos.
