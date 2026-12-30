@@ -8,6 +8,6 @@ export const areaOf = (id: string) => areas.find((a) => a.id === id)!;
 
 // One line in a list. Without a page of its own there is no link.
 export const toItem = ({ id, data: d }: CollectionEntry<'work'>) => ({
-  title: d.title, label: d.status, out: !!d.link,
+  title: d.title, label: d.status ?? (d.play && 'Play'), out: !!d.link,
   href: d.link ?? (d.ready ? `/${d.area}/${id}/` : undefined),
 });

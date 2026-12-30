@@ -5,7 +5,7 @@ const { names } = Astro.props as { names: FigureName[] };
 ---
 <div class="figure" aria-hidden="true"><canvas data-names={names.join()}></canvas></div>
 <script>
-  import { figures, scene, light, type FigureName, type RGB } from '../figure';
+  import { figures, scene, finish, type FigureName, type RGB } from '../figure';
 
   const canvas = document.querySelector<HTMLCanvasElement>('.figure canvas')!, pen = canvas.getContext('2d')!;
   const list = canvas.dataset.names!.split(',').map((n) => figures[n as FigureName]);
@@ -14,12 +14,19 @@ const { names } = Astro.props as { names: FigureName[] };
   const at = list.slice(1).map(() => 0);   // how far each change has come, from 0 to 1
   const finger = { x: 0, y: 0, on: 0, goal: 0 };
   const css = (c: RGB) => `rgb(${c[0] | 0} ${c[1] | 0} ${c[2] | 0})`;
-  let wide = 0, high = 0, last = 0, asked = 0;
+  // The polish is worked out once, in a few sizes, and laid over every marble
+  const picture = (size: number, paint: (p: CanvasRenderingContext2D) => void) => { const c = document.createElement('canvas'); c.width = c.height = size; paint(c.getContext('2d')!); return c; };
+  const polish = [32, 64, 128, 256].map((n) => picture(n, (p) => p.putImageData(new ImageData(finish(n), n, n), 0, 0)));
+  const touch = picture(128, (p) => { const g = p.createRadialGradient(64, 64, 34, 64, 64, 64); g.addColorStop(0, 'rgb(8 18 44 / .5)'); g.addColorStop(.35, 'rgb(8 18 44 / .2)'); g.addColorStop(1, 'rgb(8 18 44 / 0)'); p.fillStyle = g; p.fillRect(0, 0, 128, 128); });
+  const spot = picture(64, (p) => { const g = p.createRadialGradient(32, 32, 0, 32, 32, 32); [1, .8, .45, .15, 0].forEach((a, i) => g.addColorStop(i / 4, `rgb(27 48 84 / ${a})`)); p.fillStyle = g; p.fillRect(0, 0, 64, 64); });
+  const floor = picture(1, () => {}).getContext('2d')!;
+  let wide = 0, high = 0, dots = 1, last = 0, asked = 0;
 
   const size = () => {
-    const box = canvas.getBoundingClientRect(), sharp = Math.min(2, devicePixelRatio || 1);
+    const box = canvas.getBoundingClientRect(), sharp = dots = Math.min(2, devicePixelRatio || 1);
     wide = box.width; high = box.height;
     canvas.width = Math.round(wide * sharp); canvas.height = Math.round(high * sharp);
+    floor.canvas.width = Math.ceil(wide / 3); floor.canvas.height = Math.ceil(high / 3);
     pen.setTransform(sharp, 0, 0, sharp, 0, 0);
   };
 
@@ -30,7 +37,7 @@ const { names } = Astro.props as { names: FigureName[] };
     last = now;
     at.forEach((v, i) => {
       const top = parts[i + 1].getBoundingClientRect().top;
-      const raw = Math.min(1, Math.max(0, (h * (phone ? .94 : .86) - top) / (h * (phone ? .4 : .66))));
+      const raw = Math.min(1, Math.max(0, (h * (phone ? .9 : .86) - top) / (h * (phone ? .36 : .66))));
       at[i] = quiet ? Math.round(raw) : v + (raw - v) * ease;
       if (Math.abs(raw - at[i]) < .001) at[i] = raw;
     });
@@ -46,13 +53,15 @@ const { names } = Astro.props as { names: FigureName[] };
     finger.on += (finger.goal - finger.on) * ease;
     pen.clearRect(0, 0, wide, high);
     pen.lineJoin = pen.lineCap = 'round';
+    // The shadows are gathered small and enlarged, which keeps them perfectly smooth
+    const sw = floor.canvas.width, sh = floor.canvas.height, f = sw / wide;
+    floor.clearRect(0, 0, sw, sh);
     for (const d of s.shadows) {
-      const r = d.r * unit;
-      pen.save(); pen.translate(x0 + d.x * unit, y0 - d.y * unit); pen.scale(1, .26);
-      const g = pen.createRadialGradient(0, 0, 0, 0, 0, r);
-      g.addColorStop(0, `rgb(27 48 84 / ${d.alpha})`); g.addColorStop(1, 'rgb(27 48 84 / 0)');
-      pen.fillStyle = g; pen.fillRect(-r, -r, r * 2, r * 2); pen.restore();
+      const r = d.r * unit * f;
+      floor.globalAlpha = Math.min(1, d.alpha * 3.6);
+      floor.drawImage(spot, (x0 + d.x * unit) * f - r, (y0 - d.y * unit) * f - r * .26, r * 2, r * .52);
     }
+    pen.globalAlpha = .3; pen.imageSmoothingQuality = 'high'; pen.drawImage(floor.canvas, 0, 0, wide, high); pen.globalAlpha = 1;
     for (const l of s.strokes) {
       pen.globalAlpha = l.alpha; pen.strokeStyle = css(l.colour); pen.lineWidth = Math.max(1, l.width * unit);
       pen.beginPath(); l.points.forEach(([x, y], n) => pen[n ? 'lineTo' : 'moveTo'](x0 + x * unit, y0 - y * unit)); pen.stroke();
@@ -64,9 +73,12 @@ const { names } = Astro.props as { names: FigureName[] };
         const dx = x - finger.x, dy = y - finger.y, d = Math.hypot(dx, dy) || 1, push = finger.on * unit * .16 * Math.exp(-((d / (unit * .32)) ** 2));
         x += dx / d * push; y += dy / d * push;
       }
-      const [hi, mid, low] = light(m.colour), g = pen.createRadialGradient(x - r * .34, y - r * .44, 0, x, y, r);
-      g.addColorStop(0, css(hi)); g.addColorStop(.55, css(mid)); g.addColorStop(1, css(low));
-      pen.fillStyle = g; pen.beginPath(); pen.arc(x, y, r, 0, 7); pen.fill();
+      // A soft shade where it touches what is behind it, never on the page itself
+      const s = r * 1.5;
+      pen.globalCompositeOperation = 'source-atop'; pen.drawImage(touch, x - s, y - s + r * .1, s * 2, s * 2);
+      pen.globalCompositeOperation = 'source-over';
+      pen.fillStyle = css(m.colour); pen.beginPath(); pen.arc(x, y, Math.max(0, r - .25), 0, 7); pen.fill();
+      pen.drawImage(polish.find((p) => p.width >= r * 2 * dots) ?? polish[3], x - r, y - r, r * 2, r * 2);
     }
     if (!quiet) ask();
   };

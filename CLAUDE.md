@@ -6,25 +6,31 @@ Built with Astro. No database, no paid services. Every push to `main` publishes 
 
 ## How it fits together
 
-- **Front page** (`Story.astro`): the text scrolls on the left, and each area's picture slides in over the last one on the right. On phones the picture stays at the top. An area shows its three newest things.
+- **Front page** (`Story.astro`): the text scrolls on the left, and one set of marbles on the right rebuilds itself into a figure for each area. On phones the figure stays at the top. An area shows its three newest things.
 - **Area page** (`/games/`, `Split.astro`): everything in that area, newest first. An empty area says "Soon".
 - **Project page** (`/games/name/`): the game, tool or text itself.
 
-The areas and every word on the front page are in `src/site.ts`. To add, rename, reorder or remove an area, edit that list. An area needs one sentence and a picture; the scrolling follows by itself.
+The areas and every word on the front page are in `src/site.ts`. To add, rename, reorder or remove an area, edit that list. An area needs one sentence and a `figure`; the scrolling follows by itself.
 
 ## Adding something
 
 Copy `templates/work.md` to `src/content/work/name.md` and fill it in. The file name becomes the address. The list, label and page follow by themselves.
 
 - **`area`** is one of the ids in `src/site.ts`.
-- **A web game or tool:** put its built files in `public/play/name/` with an `index.html` that uses relative paths, then set `play: /play/name/index.html`. It runs in a frame with a full screen button.
+- **A web game or tool:** put its built files in `public/play/name/` with an `index.html` that uses relative paths, then set `play: /play/name/index.html`. With an `image`, that picture is the cover and nothing loads until someone presses Play. On phones Play opens the game as its own page, so a frame never traps scrolling.
 - **A piece of writing:** leave out `play` and write the text.
 - **Lives on another website:** set `link:`. No page is made.
 - **Not finished yet:** set `ready: false` and `status: In progress`. It is listed without a page. Remove both when it is done.
-- **Picture:** `image: ../../assets/images/name.jpg` with an `imageAlt`. Without one, the area's picture is used.
+- **Picture:** `image: ../../assets/images/name.jpg` with an `imageAlt`. 3:2 works best.
 - The headings in the template are suggestions.
 
-`untitled-game.md` is a placeholder until Anton's first game is finished. Replace it then.
+### Castaway Island
+
+- The game lives in its own private project, `~/Projects/castaway-island`. Read `WEBSITE_HANDOVER.md` there. Change nothing in it, and never copy anything but the contents of its `dist/`: this repository is public.
+- New version: empty `public/play/castaway-island/`, copy `dist/` in again, test, publish.
+- Do not spoil the story in texts or pictures: nothing beyond washing up on a palm island. The later chapters are a surprise in the game.
+- The personal parts of the page are Anton's to write. Ask, do not invent.
+- Players' progress belongs to the web address, so a move to another address resets it.
 
 ## Words
 
@@ -38,21 +44,13 @@ Short, for visitors who know nothing about the site. UK English, plain and confi
 - No cartoons, icons in circles, gradients or stock photos.
 - The logo is artwork in `src/components/Logo.astro`. Do not retype it in a font.
 
-### A new picture
+### The figures
 
-Try several `seed` values small, then make the final one large:
-
-```bash
-node tools/landscape.cjs '{"seed":12,"pal":"deep"}' /tmp/try.png
-node tools/landscape.cjs '{"seed":12,"pal":"deep","w":1200,"h":1200,"spp":16}' /tmp/final.png
-node tools/finish.mjs /tmp/final.png src/assets/images/name.jpg
-```
-
-`pal` is `sky`, `deep`, `ink`, `slate` or `mist`. A screenshot of the project works as well, if it still looks good when cropped to a tall shape.
+`src/figure.ts` holds them all: network (AI), pawn, abacus, cube, gears, page, helix and marble. A figure is a list of marbles and lines in 3D, so a new one is a short function plus a name in `figures`. Each must mean something for its area and be recognisable at once. Science stays one small nod, last in the list: the site is about tech, AI, learning and play.
 
 ## Before publishing
 
-`npm run build` must pass. Then check 375 px and 1440 px wide: no sideways scrolling, no lone words, nothing cut off.
+`npm run build` must pass. Then check 375 px and 1440 px wide: no sideways scrolling, no lone words, nothing cut off. Show Anton a preview and publish only when they say yes.
 
 ## Changing the address
 

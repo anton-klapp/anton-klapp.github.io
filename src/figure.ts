@@ -6,7 +6,7 @@ export type Figure = { at: (t: number) => Marble[]; lines?: Line[]; turn: (t: nu
 export type RGB = [number, number, number];
 
 // Navy, blue, sky, mist, pearl
-export const colours: RGB[] = [[27, 48, 84], [53, 103, 170], [122, 166, 212], [182, 206, 228], [233, 238, 243]];
+export const colours: RGB[] = [[25, 44, 82], [44, 98, 172], [124, 170, 219], [186, 209, 232], [233, 238, 243]];
 
 const { PI, sin, cos, sqrt, round, max, min, abs, floor } = Math, TAU = PI * 2;
 const sway = (size: number, middle = 0) => (t: number) => middle + sin(t * .45) * size;
@@ -47,7 +47,9 @@ const network = (): Figure => {
 
 const pawn = (): Figure => {
   const head: [number, number][] = [...Array(9)].map((_, i) => { const a = -PI * .36 + i / 8 * PI * .86; return [cos(a) * .35, .7 + sin(a) * .35]; });
-  const all = revolve([[.66, -1], [.66, -.86], [.5, -.7], [.27, -.5], [.18, -.12], [.18, .14], [.4, .24], [.4, .32], [.2, .38], ...head], .135, .069, (y) => y > .37 ? 1 : y > .16 ? 0 : y > -.68 ? 1 : 0);
+  const outline: [number, number][] = [[.66, -1], [.66, -.86], [.5, -.7], [.27, -.5], [.18, -.12], [.18, .14], [.4, .24], [.4, .32], [.2, .38], ...head];
+  const inside = outline.map(([r, y]): [number, number] => [max(.02, r - .1), min(y, .94)]);   // so you cannot see through it
+  const all = [...revolve(inside, .15, .1, () => 0), ...revolve(outline, .135, .069, (y) => y > .37 ? 1 : y > .16 ? 0 : y > -.68 ? 1 : 0)];
   return { at: () => all, turn: (t) => t * .22, tilt: .2 };
 };
 
@@ -151,8 +153,8 @@ export const scene = (a: Figure, b: Figure, p: number, t: number) => {
     const [ax, ay, az] = va(A[0], A[1], A[2]), [bx, by, bz] = vb(B[0], B[1], B[2]), wild = sin(q * PI) * .3, h = i * 2.399963;
     const x = mix(ax, bx, q) + cos(h) * wild, y = mix(ay, by, q) + sin(h) * wild, z = mix(az, bz, q) + cos(h * 1.7) * wild, k = near / (near - z), r = mix(A[3], B[3], q) * k;
     if (r < .002) continue;
-    const ca = colours[A[4]], cb = colours[B[4]], fog = min(.42, max(0, (.35 - z) * .3));
-    balls.push({ x: x * k, y: y * k, r, depth: z, colour: [0, 1, 2].map((c) => mix(mix(ca[c], cb[c], q), 250, fog)) as RGB });
+    const ca = colours[A[4]], cb = colours[B[4]], fog = min(.3, max(0, (.3 - z) * .26));
+    balls.push({ x: x * k, y: y * k, r, depth: z, colour: [0, 1, 2].map((c) => mix(mix(ca[c], cb[c], q), [216, 229, 243][c], fog)) as RGB });
     shadows.push({ x: x * k + .1, y: ground - z * .16, r: r * 1.5 + .24, alpha: .02 * min(1, r / .07) * mix(sa, sb, q) * min(1, 1.25 - (y - ground) * .32) });
   }
   balls.sort((m, o) => m.depth - o.depth);
@@ -161,5 +163,25 @@ export const scene = (a: Figure, b: Figure, p: number, t: number) => {
   return { balls, shadows, strokes };
 };
 
-// The light on a marble: bright towards the upper left, darker at the edge
-export const light = (c: RGB): [RGB, RGB, RGB] => [c.map((v) => mix(v, 255, .5)) as RGB, c, c.map((v, i) => mix(v, [18, 34, 66][i], .34)) as RGB];
+// The finish of a marble: polished, under one large soft lamp at the upper left and a white floor below.
+// Returns see-through pixels to lay over a flat disc of any colour.
+export const finish = (size: number) => {
+  const px = new Uint8ClampedArray(size * size * 4);
+  const unit = (v: number[]) => { const l = Math.hypot(...v); return v.map((c) => c / l); }, dot = (a: number[], b: number[]) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+  const lamp = unit([-.5, .78, .62]);
+  for (let j = 0; j < size; j++) for (let i = 0; i < size; i++) {
+    let x = (i + .5) / size * 2 - 1, y = 1 - (j + .5) / size * 2;
+    const d = Math.hypot(x, y), cover = min(1, max(0, (1 - d) * size / 2 + .5));
+    if (!cover) continue;
+    if (d > .999) { x *= .999 / d; y *= .999 / d; }
+    const z = sqrt(max(0, 1 - x * x - y * y)), n = [x, y, z], facing = max(0, (dot(n, lamp) + .3) / 1.3);
+    const lit = .47 + .13 * y + .62 * facing ** 1.25 + .2 * max(0, -y) ** 2 * (1 - z);
+    const mirror = [2 * z * x, 2 * z * y, 2 * z * z - 1], off = 1 - dot(mirror, lamp);
+    const glow = .34 * Math.exp(-((off / .1) ** 1.5)) + .16 * Math.exp(-off / .3), edge = (1 - z) ** 4;
+    const dark = min(.72, max(0, 1 - lit)), pale = min(.85, max(0, lit - 1) * .75 + glow + edge * (.1 + .16 * (y + 1) / 2));
+    const a = 1 - (1 - dark) * (1 - pale), k = (j * size + i) * 4;
+    [8, 18, 44].forEach((c, h) => { px[k + h] = a ? (c * dark * (1 - pale) + 255 * pale) / a : 0; });
+    px[k + 3] = a * cover * 255;
+  }
+  return px;
+};

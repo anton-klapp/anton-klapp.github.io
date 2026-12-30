@@ -1,5 +1,5 @@
 ---
-import { Image } from 'astro:assets';
+import { Image, getImage } from 'astro:assets';
 import { render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import Logo from '../../components/Logo.astro';
@@ -17,9 +17,10 @@ export async function getStaticPaths() {
 const { item, next } = Astro.props;
 const d = item.data, area = areaOf(d.area);
 const { Content } = await render(item);
+const share = d.image && (await getImage({ src: d.image, width: 1200, height: 630, fit: 'cover', format: 'jpg' })).src;
 const facts = Object.entries({ ...d.facts, Year: String(d.date.getFullYear()) });
 ---
-<Base title={d.title} description={d.summary}>
+<Base title={d.title} description={d.summary} image={share}>
   <div class="wrap page">
     <header><a class="home" href="/"><Logo /></a></header>
     <main id="main" tabindex="-1">
@@ -28,20 +29,46 @@ const facts = Object.entries({ ...d.facts, Year: String(d.date.getFullYear()) })
         <h1 class="name">{tidy(d.title)}</h1>
         {d.summary && <p class="big">{tidy(d.summary)}</p>}
         {d.play ? (
-          <div class="stage" id="stage"><iframe src={d.play} title={d.title} allow="fullscreen; autoplay; gamepad" loading="lazy"></iframe></div>
+          <div class="stage" id="stage" data-title={d.title}>
+            {d.image ? (
+              <a class="cover" href={d.play}>
+                <Image src={d.image} alt={d.imageAlt} widths={[800, 1200, 1800]} sizes="(max-width: 1480px) 96vw, 1400px" loading="eager" fetchpriority="high" quality={84} />
+                <span class="start">Play</span>
+              </a>
+            ) : <iframe src={d.play} title={d.title} allow="fullscreen; autoplay; gamepad" loading="lazy"></iframe>}
+          </div>
           <button class="full" id="full" type="button">Full screen</button>
           <script is:inline>
             {
-              const b = document.getElementById('full'), f = document.getElementById('stage').firstElementChild;
-              if (f.requestFullscreen) b.onclick = () => f.requestFullscreen().then(() => f.focus(), () => { location.href = f.src; });
-              else b.onclick = () => { location.href = f.src; };
+              // With a cover, nothing loads until someone presses Play. Small screens get the game as its own page.
+              const stage = document.getElementById('stage'), cover = stage.querySelector('.cover');
+              const small = matchMedia('(max-width: 700px), (max-height: 500px)');
+              // A game may keep the mouse wheel to itself; the page should still scroll past it.
+              const pass = (f) => { const d = f.contentDocument; if (d?.body) d.documentElement.style.overscrollBehavior = d.body.style.overscrollBehavior = 'auto'; };
+              const frame = () => {
+                let f = stage.querySelector('iframe');
+                if (!f) {
+                  f = document.createElement('iframe');
+                  f.allow = 'fullscreen; autoplay; gamepad'; f.title = stage.dataset.title; f.src = cover.href;
+                  f.onload = () => { pass(f); f.focus(); };
+                  cover.replaceWith(f); f.focus();
+                }
+                return f;
+              };
+              cover?.addEventListener('click', (e) => { if (!small.matches && !e.metaKey && !e.ctrlKey && !e.shiftKey) { e.preventDefault(); frame(); } });
+              document.getElementById('full').onclick = () => {
+                const own = () => { location.href = cover?.href ?? stage.querySelector('iframe').src; };
+                if (small.matches || !HTMLIFrameElement.prototype.requestFullscreen) return own();
+                const f = frame();
+                f.requestFullscreen().then(() => f.focus(), own);
+              };
             }
           </script>
         ) : d.image && (
           <Image class="lone" src={d.image} alt={d.imageAlt} widths={[800, 1200, 1800]} sizes="92vw" loading="eager" quality={84} />
         )}
         <div class="body">
-          <dl>{facts.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+          <dl>{facts.map(([k, v]) => <div><dt>{k}</dt><dd>{tidy(v)}</dd></div>)}</dl>
           <div class="prose"><Content /></div>
         </div>
       </article>

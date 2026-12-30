@@ -3,11 +3,11 @@ import { Font } from 'astro:assets';
 import '../styles/site.css';
 import { site } from '../site';
 
-interface Props { title?: string; description?: string; noindex?: boolean }
-const { title, description = site.intro, noindex } = Astro.props;
+interface Props { title?: string; description?: string; noindex?: boolean; image?: string }
+const { title, description = site.intro, noindex, image = '/og.jpg' } = Astro.props;
 const here = Astro.url.pathname;
 const full = `${title ?? site.headline} – ${site.name}`;
-const url = new URL(here, Astro.site), og = new URL('/og.jpg', Astro.site);
+const url = new URL(here, Astro.site), og = new URL(image, Astro.site);
 ---
 <!doctype html>
 <html lang="en-GB">

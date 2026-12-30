@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <title>Castaway Island</title>
+    <meta name="description" content="The game the fake ads promised. Wash up on a palm island, build a ship, a rocket and a Moon base, and bring Mars to life with a small robot called Dusty. A cosy 3D game in your browser." />
+    <meta name="theme-color" content="#27bfd6" />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <!-- nothing but a dark page until the game is ready, so you never see bare buttons and texts while it loads -->
+    <style>html,body:not(.on){background:#0d1c33!important}body:not(.on)>:not(#sorry){visibility:hidden}</style>
+    <script type="module" crossorigin src="./assets/index-CaCvffJi.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-Cm2ugZtv.css">
+  </head>
+  <body>
+    <canvas id="game"></canvas>
+    <div id="fx-layer"></div>
+    <div id="hud">
+      <div id="coins" class="pill" title="Cash on your back"><span class="coin-icon"></span><span id="coin-count">0</span></div>
+      <div class="hud-right">
+        <button type="button" id="map-btn" class="round-btn" title="Map" aria-label="Map">🗺️</button>
+        <button type="button" id="mute-btn" class="round-btn" title="Sound on / off" aria-label="Sound on or off">🔊</button>
+        <button type="button" id="settings-btn" class="round-btn" title="Settings" aria-label="Settings">⚙️</button>
+      </div>
+    </div>
+    <div id="toast"></div>
+    <div id="settings" class="hidden" role="dialog" aria-label="Settings">
+      <div class="panel">
+        <div id="set-main">
+          <h2>Settings</h2>
+          <button type="button" id="set-map" class="wide-btn go">Pick another place</button>
+          <div class="group">
+            <button type="button" id="set-sound" class="switch" role="switch"><span>Sound</span><i></i></button>
+            <input type="range" id="set-volume" min="0" max="100" step="5" aria-label="How loud" />
+            <button type="button" id="set-full" class="switch" role="switch"><span>Full screen</span><i></i></button>
+          </div>
+          <details class="group">
+            <summary>How to play</summary>
+            <ul>
+              <li class="keys"><b>Walk</b> with WASD or the arrow keys, or click and drag.</li>
+              <li class="touch"><b>Walk</b> by dragging your finger anywhere.</li>
+              <li><b>Collect</b> by standing next to things.</li>
+              <li><b>Sell, buy and build</b> by standing on the dashed squares.</li>
+              <li><b>Lost?</b> The Next box and its arrow show the way.</li>
+            </ul>
+          </details>
+          <details class="group">
+            <summary>Start over</summary>
+            <button type="button" id="set-chapter" class="wide-btn"></button>
+            <button type="button" id="set-all" class="wide-btn">Start the whole game over</button>
+          </details>
+          <button type="button" id="set-close" class="wide-btn primary">Done</button>
+          <small id="set-note">Your progress is saved in this browser.</small>
+        </div>
+        <div id="set-sure" class="hidden">
+          <h2 id="sure-title"></h2>
+          <p id="sure-text"></p>
+          <button type="button" id="sure-no" class="wide-btn primary">No, keep my game</button>
+          <button type="button" id="sure-yes" class="wide-btn danger"></button>
+        </div>
+      </div>
+    </div>
+    <div id="escape" class="hidden">
+      <div class="panel escape-card">
+        <div class="escape-ship">⛵</div>
+        <h2>You escaped!</h2>
+        <p class="escape-sub">You sail away on a ship you built yourself, with one small crab as crew. Well done!</p>
+        <div id="escape-stats"></div>
+        <p class="escape-next">Land ho! There’s a coast on the horizon, and somebody is waving…</p>
+        <button id="escape-next-level" class="wide-btn go">Sail to the mainland →</button>
+        <button id="escape-continue" class="wide-btn">Keep playing here</button>
+      </div>
+    </div>
+    <div id="joystick"><div id="joy-knob"></div></div>
+    <div id="hint"><span class="keys">WASD / arrows to move &nbsp;·&nbsp; or click and drag anywhere</span><span class="touch">Drag your finger anywhere to walk</span></div>
+    <div id="sorry" class="hidden">
+      <div class="panel">
+        <h2>Sorry!</h2>
+        <p>This browser can’t show 3D pictures right now. Try the newest Chrome, Safari, Edge or Firefox, and check that hardware acceleration is switched on.</p>
+      </div>
+    </div>
+  </body>
+</html>
