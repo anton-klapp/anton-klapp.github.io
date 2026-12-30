@@ -93,6 +93,7 @@ body:has(.about) .bar::after { display: none }
 /* ---------- About me: the dark ending ---------- */
 .about { --ink: #fff; --soft: #b3bfd4; --line: #ffffff2b; display: grid; grid-template: "text photo" 1fr "foot photo" auto / minmax(0, 56fr) minmax(0, 44fr); column-gap: clamp(24px, 3vw, 56px); min-height: calc(100svh - var(--bar)); scroll-margin-top: var(--bar); background: var(--navy); color: var(--ink) }
 .about .text { grid-area: text; align-self: center; padding: 48px 0 40px var(--edge) }
+.about .name + .big { color: var(--ink) }
 .about .photo { grid-area: photo; position: relative; overflow: hidden }
 .about img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 0 }
 .about .foot { grid-area: foot; display: flex; justify-content: space-between; align-items: end; gap: 24px; padding: 0 0 var(--edge) var(--edge) }

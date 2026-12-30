@@ -12,17 +12,12 @@ export const site = {
   linkedinLabel: 'Let’s connect on LinkedIn',
 };
 
-// "About me": the dark section that ends the front page (first paragraph only), and a page of its own
+// "About me": the dark section that ends the front page, and a page of its own
 export const about = {
   title: 'About me',
   text: [
     'I am a life science strategy consultant with a background in molecular medicine, and curious about where life science and AI meet.',
-    'This is where I learn by building: games and ideas that make complex things easier to understand and more fun to explore.',
-  ],
-  lines: [
-    { title: 'Life science strategy', label: 'Work' },
-    { title: 'Molecular medicine', label: 'Background' },
-    { title: 'AI and life science', label: 'Curiosity' },
+    'Here I build games and ideas with AI, learn as I go, and share what comes out of it. You are very welcome to follow along.',
   ],
 };
 
