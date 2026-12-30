@@ -1,9 +1,11 @@
 import { defineConfig, fontProviders } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 
+// The one place that holds the site's address. .github/workflows/deploy.yml forwards the old one here.
+const address = 'https://antonklapp.pages.dev';
+
 export default defineConfig({
-  // GitHub fills in the address when it publishes, so changing domain needs no change here.
-  site: process.env.SITE_URL || 'http://localhost:4321',
+  site: process.env.CF_PAGES ? address : 'http://localhost:4321',
   integrations: [sitemap()],
   prefetch: { prefetchAll: true, defaultStrategy: 'hover' },
   devToolbar: { enabled: false },

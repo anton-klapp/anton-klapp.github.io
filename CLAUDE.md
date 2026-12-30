@@ -2,7 +2,7 @@
 
 "Learning with AI": a professional, playful place where visitors can see and try what Anton makes with AI. It is about the things, not about Anton, so there is no About section and no "this is me".
 
-Built with Astro. No database, no paid services. Every push to `main` publishes the site through GitHub Pages.
+Built with Astro. No database, no paid services. The code is on GitHub, and every push to `main` publishes it at https://antonklapp.pages.dev through Cloudflare Pages. The old address, anton-klapp.github.io, only forwards visitors.
 
 ## How it fits together
 
@@ -54,4 +54,4 @@ Short, for visitors who know nothing about the site. UK English, plain and confi
 
 ## Changing the address
 
-The site uses whatever address GitHub Pages has. To move to `www.antonklapp.com`: buy the domain, add it under the repository's Settings, Pages, Custom domain, point the DNS as GitHub describes, tick Enforce HTTPS and run the workflow once more. No code changes.
+To move to `www.antonklapp.com`: buy the domain, add it in Cloudflare under the Pages project, Custom domains, then change `address` in `astro.config.mjs` and `NEW` in `.github/workflows/deploy.yml`, and push. Warn Anton first: progress in the games belongs to the address, so players start over.

@@ -1,23 +1,27 @@
-name: Publish website
+# The site itself is published by Cloudflare Pages. This only forwards the old address, anton-klapp.github.io.
+name: Forward the old address
 on:
-  push: { branches: [main] }
+  push: { branches: [main], paths: [.github/workflows/deploy.yml] }
   workflow_dispatch:
 permissions: { contents: read, pages: write, id-token: write }
 concurrency: { group: pages, cancel-in-progress: true }
 jobs:
-  publish:
+  forward:
     runs-on: ubuntu-latest
     environment: { name: github-pages, url: '${{ steps.deploy.outputs.page_url }}' }
+    env: { NEW: 'https://antonklapp.pages.dev' }
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
-        with: { node-version: 24, cache: npm }
-      - id: pages
-        uses: actions/configure-pages@v6
-      - run: npm ci
-      - run: npm run build
-        env: { SITE_URL: '${{ steps.pages.outputs.origin }}' }
+      - run: |
+          mkdir old
+          cat > old/index.html <<END
+          <!doctype html><html lang="en-GB"><meta charset="utf-8"><title>Anton Klapp</title>
+          <meta name="robots" content="noindex"><link rel="canonical" href="$NEW/">
+          <script>location.replace('$NEW' + location.pathname + location.search + location.hash)</script>
+          <p><a href="$NEW/">This site has moved</a></p></html>
+          END
+          cp old/index.html old/404.html
+      - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
-        with: { path: dist }
+        with: { path: old }
       - id: deploy
         uses: actions/deploy-pages@v5
