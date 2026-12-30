@@ -2,7 +2,7 @@
 // The band at the top of every page. On phones the links sit behind "Menu".
 // On the front page a link scrolls to its area; everywhere else it opens the area's own page.
 import Logo from './Logo.astro';
-import { areas } from '../site';
+import { about, areas } from '../site';
 const { front, area } = Astro.props as { front?: boolean; area?: string };
 ---
 <header class="bar">
@@ -10,6 +10,7 @@ const { front, area } = Astro.props as { front?: boolean; area?: string };
   <button class="menu" type="button" popovertarget="menu"><span>Menu</span><span>Close</span></button>
   <nav id="menu" popover aria-label="Main">
     {areas.map((a) => <a href={front ? `#${a.id}` : `/${a.id}/`} aria-current={a.id === area ? 'page' : undefined}>{a.name}</a>)}
+    <a href="/about/" aria-current={area === 'about' ? 'page' : undefined}>{about.title}</a>
   </nav>
 </header>
 <script>

@@ -1,0 +1,10 @@
+---
+import Base from '../layouts/Base.astro';
+import Split from '../components/Split.astro';
+import { about, site } from '../site';
+---
+<Base title={about.title} description={about.text[0]} area="about">
+  <Split items={about.lines} figure={about.figure} title={about.title} text={about.text} back={{ label: 'Overview', href: '/' }} footer={false}>
+    <a class="go" href={site.linkedin} rel="me noopener">{site.linkedinLabel}</a>
+  </Split>
+</Base>

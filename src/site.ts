@@ -14,6 +14,21 @@ export const site = {
   linkedinLabel: 'Say hello on LinkedIn',
 };
 
+// The page behind "About me" in the menu
+export const about = {
+  title: 'About me',
+  figure: 'network' as FigureName,
+  text: [
+    'I am a life science strategy consultant with a background in molecular medicine, and curious about where life science and AI meet.',
+    'This is where I learn by building: games and ideas that make complex things easier to understand and more fun to explore.',
+  ],
+  lines: [
+    { title: 'Life science strategy', label: 'Work' },
+    { title: 'Molecular medicine', label: 'Background' },
+    { title: 'AI and life science', label: 'Curiosity' },
+  ],
+};
+
 // The areas, in the order they appear. The id is also the address: /games/
 // `figure` is what the marbles build for it, from src/figure.ts.
 export const areas: { id: string; name: string; text: string; figure: FigureName }[] = [

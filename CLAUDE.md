@@ -1,6 +1,6 @@
 # Anton Klapp's website
 
-"Learning with AI": a professional, playful place where visitors can see and try what Anton makes with AI. It is about the things, not about Anton, so there is no About section and no "this is me".
+"Learning with AI": a professional, playful place where visitors can see and try what Anton makes with AI. The front page is about the things, not about Anton. Who Anton is stays on one short page, "About me" (`about.astro`, words in `src/site.ts`). Never name Anton's employer or clients.
 
 Built with Astro. No database, no paid services. The code is on GitHub, and every push to `main` publishes it at https://anton-klapp.pages.dev through Cloudflare Pages. The old address, anton-klapp.github.io, only forwards visitors.
 
@@ -35,7 +35,7 @@ Copy `templates/work.md` to `src/content/work/name.md` and fill it in. The file 
 
 ## Words
 
-Short, for visitors who know nothing about the site. UK English, plain and confident, about what something is or lets you do. One sentence per area. Do not introduce Anton, and do not sound like a beginner. Never include client or employer information.
+Short, for visitors who know nothing about the site. UK English, plain and confident, about what something is or lets you do. One sentence per area. Outside "About me", do not introduce Anton. Do not sound like a beginner. Never include client or employer information.
 
 ## Look
 

@@ -42,6 +42,7 @@ p, li { text-wrap: pretty }
 .name { font-weight: 350; font-size: var(--t-title); line-height: 1.06; letter-spacing: -.034em; margin-left: -.03em }
 .label, footer { color: var(--soft); font-size: var(--t-small) }
 .big { font-size: var(--t-big); line-height: 1.45; letter-spacing: -.012em; color: var(--soft); max-width: 27em; margin-top: .8em; text-wrap: balance }
+.big + .big { margin-top: .7em }
 .big + .label { margin-top: 1.6em }
 footer a, .back, .full, .go { display: inline-flex; align-items: center; min-height: 44px; font-size: var(--t-small); color: var(--soft); transition: color .25s }
 footer a:hover, .back:hover, .full:hover, .go:hover { color: var(--ink) }
@@ -140,6 +141,7 @@ dt { font-size: var(--t-small); color: var(--soft) }
   dl { flex-flow: row wrap; gap: 16px 40px }
 }
 @media (max-width: 1100px) and (orientation: portrait) { .stage { aspect-ratio: 4 / 3; max-height: 70svh } }
+@media (max-width: 350px) { .rows a, .rows li > div { gap: 10px } .rows .label { font-size: .9375rem } }
 @media (max-width: 700px) { .stage { aspect-ratio: 3 / 4 } .stage:has(.cover) { aspect-ratio: 1 } .full { display: none } .stage:not(:has(.cover)) + .full { display: inline-flex } .lone { aspect-ratio: 4 / 3 } }
 
 /* ---------- Page changes and motion ---------- */
