@@ -1,0 +1,24 @@
+---
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { tidy } from '../../text';
+import { getInsights } from '../../content';
+
+export async function getStaticPaths() {
+  return (await getInsights()).map((post) => ({ params: { id: post.id }, props: { post } }));
+}
+const { post } = Astro.props;
+const d = post.data;
+const { Content } = await render(post);
+const date = d.date.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+---
+<Base title={d.title} description={d.summary}>
+  <article>
+    <div class="wrap title read">
+      <p class="kind">{[d.kind, date].filter(Boolean).join(', ')}</p>
+      <h1>{tidy(d.title)}</h1>
+      <p class="big">{tidy(d.summary)}</p>
+    </div>
+    <div class="wrap read prose plain"><Content /></div>
+  </article>
+</Base>

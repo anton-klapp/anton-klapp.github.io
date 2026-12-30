@@ -1,0 +1,70 @@
+---
+import { Font } from 'astro:assets';
+import '../styles/site.css';
+import Logo from '../components/Logo.astro';
+import { site } from '../site';
+import { getMenu } from '../content';
+
+interface Props { title?: string; description?: string; noindex?: boolean }
+const { title, description = site.description, noindex } = Astro.props;
+const menu = await getMenu();
+const here = Astro.url.pathname;
+const full = title ? `${title} – ${site.name}` : site.title;
+const url = new URL(here, Astro.site), og = new URL('/og.jpg', Astro.site);
+---
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>{full}</title>
+  <meta name="description" content={description}>
+  {noindex ? <meta name="robots" content="noindex"> : <link rel="canonical" href={url}>}
+  <meta name="theme-color" content="#ffffff">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content={full}>
+  <meta property="og:description" content={description}>
+  <meta property="og:url" content={url}>
+  <meta property="og:image" content={og}>
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="sitemap" href="/sitemap-index.xml">
+  <Font cssVariable="--font-sans" preload />
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class:list={['bar', { many: menu.length > 3 }]}>
+    <div class="wrap">
+      <a class="home" href="/"><Logo /></a>
+      {menu.length > 3 && <button class="menu" type="button" aria-expanded="false" aria-controls="nav">Menu</button>}
+      <nav id="nav" aria-label="Main">
+        {menu.map((m) => <a href={m.href} aria-current={here.startsWith(m.path) ? 'true' : undefined}>{m.label}</a>)}
+      </nav>
+    </div>
+  </header>
+  <main id="main" tabindex="-1"><slot /></main>
+  <footer>
+    <div class="wrap">
+      <Logo />
+      <div class="foot">
+        <a class="more out" href={site.linkedin} rel="me noopener">LinkedIn</a>
+        <span>© {site.name}</span>
+      </div>
+    </div>
+  </footer>
+  <script is:inline>
+    {
+      const bar = document.querySelector('.bar'), b = bar.querySelector('.menu');
+      const set = (o) => { bar.classList.toggle('open', o); b.setAttribute('aria-expanded', o); b.textContent = o ? 'Close' : 'Menu'; };
+      if (b) {
+        b.onclick = () => set(!bar.classList.contains('open'));
+        bar.querySelector('nav').onclick = () => set(false);
+        addEventListener('keydown', (e) => { if (e.key === 'Escape' && bar.classList.contains('open')) { set(false); b.focus(); } });
+      }
+    }
+  </script>
+</body>
+</html>
