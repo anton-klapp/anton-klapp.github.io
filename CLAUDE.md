@@ -1,16 +1,16 @@
 # Anton Klapp's website
 
-A professional place for Anton's own projects: games, experiments and whatever comes next. It is mainly for Anton. It is not a page about Anton, so it has no introduction, no About section and no slogans.
+"Learning with AI": a professional, playful place where visitors can see and try what Anton makes with AI. It is about the things, not about Anton, so there is no About section and no "this is me".
 
 Built with Astro. No database, no paid services. Every push to `main` publishes the site through GitHub Pages.
 
 ## How it fits together
 
-- **Front page:** a list of areas on the left, a picture on the right that follows the pointer.
-- **Area page** (`/games/`): everything in that area, newest first. An empty area says "Soon".
+- **Front page** (`Story.astro`): the text scrolls on the left, and each area's picture slides in over the last one on the right. On phones the picture stays at the top. An area shows its three newest things.
+- **Area page** (`/games/`, `Split.astro`): everything in that area, newest first. An empty area says "Soon".
 - **Project page** (`/games/name/`): the game, tool or text itself.
 
-Areas are listed in `src/site.ts`. To add, rename, reorder or remove one, edit that list. An area needs a picture.
+The areas and every word on the front page are in `src/site.ts`. To add, rename, reorder or remove an area, edit that list. An area needs one sentence and a picture; the scrolling follows by itself.
 
 ## Adding something
 
@@ -28,7 +28,7 @@ Copy `templates/work.md` to `src/content/work/name.md` and fill it in. The file 
 
 ## Words
 
-As few as possible. UK English, plain and confident. Do not explain or introduce Anton, and do not sound like a beginner. Never include client or employer information.
+Short, for visitors who know nothing about the site. UK English, plain and confident, about what something is or lets you do. One sentence per area. Do not introduce Anton, and do not sound like a beginner. Never include client or employer information.
 
 ## Look
 

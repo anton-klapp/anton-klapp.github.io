@@ -4,9 +4,9 @@ import '../styles/site.css';
 import { site } from '../site';
 
 interface Props { title?: string; description?: string; noindex?: boolean }
-const { title, description = site.description, noindex } = Astro.props;
+const { title, description = site.intro, noindex } = Astro.props;
 const here = Astro.url.pathname;
-const full = title ? `${title} – ${site.name}` : site.name;
+const full = `${title ?? site.headline} – ${site.name}`;
 const url = new URL(here, Astro.site), og = new URL('/og.jpg', Astro.site);
 ---
 <!doctype html>
@@ -32,6 +32,7 @@ const url = new URL(here, Astro.site), og = new URL('/og.jpg', Astro.site);
   <Font cssVariable="--font-sans" preload />
 </head>
 <body>
+  <script is:inline>document.documentElement.classList.add('js')</script>
   <a class="skip" href="#main">Skip to content</a>
   <slot />
 </body>

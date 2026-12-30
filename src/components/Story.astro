@@ -1,0 +1,75 @@
+---
+// The front page. The text scrolls on the left, and each area's picture slides in over the last one.
+import { Image } from 'astro:assets';
+import Logo from './Logo.astro';
+import Rows from './Rows.astro';
+import { areas, site } from '../site';
+import { tidy } from '../text';
+import { getWork, toItem } from '../content';
+
+const most = 3;   // an area shows this many of its newest things here
+const parts = await Promise.all(areas.map(async (a) => ({ ...a, items: (await getWork(a.id)).map(toItem) })));
+const pictures = [site.opening, ...areas.map((a) => a.image)];
+---
+<div class="story">
+  <header><a class="home" href="/"><Logo /></a></header>
+  <main id="main" tabindex="-1">
+    <section class="part opening now">
+      <h1>{tidy(site.headline)}</h1>
+      <p class="big">{tidy(site.intro)}</p>
+      <nav aria-label="Areas">{areas.map((a) => <a href={`#${a.id}`}>{a.name}</a>)}</nav>
+    </section>
+    {parts.map((a) => (
+      <section class="part" id={a.id} data-area>
+        <h2 class="name"><a href={`/${a.id}/`}>{a.name}</a></h2>
+        <p class="big">{tidy(a.text)}</p>
+        {a.items.length ? <Rows items={a.items.slice(0, most)} /> : <p class="label">{site.soon}</p>}
+        {a.items.length > most && <a class="go" href={`/${a.id}/`}>All {a.name.toLowerCase()}</a>}
+      </section>
+    ))}
+    <section class="part ending">
+      <h2 class="name">{site.ending}</h2>
+      <p class="big">{tidy(site.endingText)}</p>
+      <a class="go" href={site.linkedin} rel="me noopener">{site.linkedinLabel}</a>
+    </section>
+  </main>
+  <div class="panel" aria-hidden="true">
+    {pictures.map((p, i) => <div class="layer"><Image src={p} alt="" widths={[500, 800, 1200]} sizes="(min-width: 800px) 50vw, 92vw" loading="eager" fetchpriority={i ? 'low' : 'high'} quality={84} /></div>)}
+  </div>
+</div>
+<script>
+  const parts = [...document.querySelectorAll<HTMLElement>('.part')];
+  const areas = parts.filter((p) => 'area' in p.dataset);
+  const layers = [...document.querySelectorAll<HTMLElement>('.layer')];
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
+  const at = areas.map(() => 0);   // how far each picture has slid in, from 0 to 1
+  let running = false, last = 0;
+
+  const draw = (time: number) => {
+    const h = innerHeight, phone = innerWidth <= 800, ease = 1 - Math.exp(-Math.min(64, last ? time - last : 16) / 85);
+    last = time;
+    let moving = false;
+    areas.forEach((a, i) => {
+      const raw = Math.min(1, Math.max(0, (h * (phone ? .92 : .82) - a.getBoundingClientRect().top) / (h * (phone ? .36 : .62))));
+      const goal = still.matches ? Math.round(raw) : raw;
+      const gap = goal - at[i];
+      if (still.matches || Math.abs(gap) < .0008) at[i] = goal;
+      else { at[i] += gap * ease; moving = true; }
+    });
+    layers.forEach((l, i) => {
+      const come = i ? at[i - 1] : 1, leave = at[i] ?? 0;
+      l.style.setProperty('--hide', `${(1 - come) * 100}%`);
+      l.style.setProperty('--shift', `${((1 - come) - leave) * 8}%`);
+      l.style.visibility = come === 0 || leave === 1 ? 'hidden' : 'visible';
+    });
+    const middle = h * (phone ? .68 : .5);
+    const now = parts.findLast((p) => p.getBoundingClientRect().top <= middle) ?? parts[0];
+    parts.forEach((p) => p.classList.toggle('now', p === now));
+    running = moving;
+    if (moving) requestAnimationFrame(draw); else last = 0;
+  };
+  const wake = () => { if (!running) { running = true; requestAnimationFrame(draw); } };
+  addEventListener('scroll', wake, { passive: true });
+  addEventListener('resize', wake);
+  wake();
+</script>

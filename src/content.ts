@@ -1,4 +1,4 @@
-import { getCollection } from 'astro:content';
+import { getCollection, type CollectionEntry } from 'astro:content';
 import { areas, site } from './site';
 
 export const getWork = async (area?: string) =>
@@ -6,8 +6,8 @@ export const getWork = async (area?: string) =>
 
 export const areaOf = (id: string) => areas.find((a) => a.id === id)!;
 
-// The small label on the right: how many are ready, or else what is happening.
-export const getAreas = async () => Promise.all(areas.map(async (a) => {
-  const all = await getWork(a.id), ready = all.filter((w) => w.data.ready).length;
-  return { title: a.name, href: `/${a.id}/`, image: a.image, label: ready ? String(ready) : all[0]?.data.status ?? site.soon };
-}));
+// One line in a list. Without a page of its own there is no link.
+export const toItem = ({ id, data: d }: CollectionEntry<'work'>) => ({
+  title: d.title, label: d.status, out: !!d.link, image: d.image ?? areaOf(d.area).image,
+  href: d.link ?? (d.ready ? `/${d.area}/${id}/` : undefined),
+});

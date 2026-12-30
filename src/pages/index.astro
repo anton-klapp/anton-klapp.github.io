@@ -1,7 +1,5 @@
 ---
 import Base from '../layouts/Base.astro';
-import Split from '../components/Split.astro';
-import { getAreas } from '../content';
-const items = await getAreas();
+import Story from '../components/Story.astro';
 ---
-<Base><Split items={items} image={items[0].image} /></Base>
+<Base><Story /></Base>
