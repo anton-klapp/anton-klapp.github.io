@@ -131,7 +131,15 @@ const marble = (): Figure => ({ at: () => [[0, -.25, 0, .42, 1]], turn: () => 0,
 export const figures = { network: network(), pawn: pawn(), abacus: abacus(), cube: cube(), gears: gears(), helix: helix(), page: page(), marble: marble() };
 export type FigureName = keyof typeof figures;
 
-export type Ball = { x: number; y: number; r: number; depth: number; colour: RGB };
+// A marble's colour is one of the ready-made shades: from `a` to `b` (blend), then paler with distance (fog)
+export const blends = 6, fogs = 12, hues = colours.length;
+export const shade = (a: number, b: number, blend: number, fog: number) => ((a * hues + b) * blends + blend) * fogs + fog;
+export const shadeColour = (s: number): RGB => {
+  const fog = s % fogs, blend = floor(s / fogs) % blends, pair = floor(s / fogs / blends), ca = colours[floor(pair / hues)], cb = colours[pair % hues];
+  return [0, 1, 2].map((c) => mix(mix(ca[c], cb[c], blend / blends), [216, 229, 243][c], fog / (fogs - 1) * .3)) as RGB;
+};
+
+export type Ball = { x: number; y: number; r: number; depth: number; shade: number };
 export type Stroke = { points: [number, number][]; width: number; colour: RGB; alpha: number };
 export type Shadow = { x: number; y: number; r: number; alpha: number };
 
@@ -153,8 +161,8 @@ export const scene = (a: Figure, b: Figure, p: number, t: number) => {
     const [ax, ay, az] = va(A[0], A[1], A[2]), [bx, by, bz] = vb(B[0], B[1], B[2]), wild = sin(q * PI) * .3, h = i * 2.399963;
     const x = mix(ax, bx, q) + cos(h) * wild, y = mix(ay, by, q) + sin(h) * wild, z = mix(az, bz, q) + cos(h * 1.7) * wild, k = near / (near - z), r = mix(A[3], B[3], q) * k;
     if (r < .002) continue;
-    const ca = colours[A[4]], cb = colours[B[4]], fog = min(.3, max(0, (.3 - z) * .26));
-    balls.push({ x: x * k, y: y * k, r, depth: z, colour: [0, 1, 2].map((c) => mix(mix(ca[c], cb[c], q), [216, 229, 243][c], fog)) as RGB });
+    const blend = A[4] === B[4] ? 0 : round(q * blends), fog = round(min(1, max(0, (.3 - z) * .26 / .3)) * (fogs - 1));
+    balls.push({ x: x * k, y: y * k, r, depth: z, shade: blend === blends ? shade(B[4], B[4], 0, fog) : shade(A[4], A[4] === B[4] || !blend ? A[4] : B[4], blend, fog) });
     shadows.push({ x: x * k + .1, y: ground - z * .16, r: r * 1.5 + .24, alpha: .02 * min(1, r / .07) * mix(sa, sb, q) * min(1, 1.25 - (y - ground) * .32) });
   }
   balls.sort((m, o) => m.depth - o.depth);

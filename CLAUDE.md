@@ -41,13 +41,15 @@ Short, for visitors who know nothing about the site. UK English, plain and confi
 
 ## Look
 
-- White, near-black and calm blues. No bright accent colour.
+- A warm off-white (`--paper`), near-black and calm blues. No bright accent colour.
 - All sizes come from the type scale at the top of `src/styles/site.css`. Do not add one-off sizes.
 - Run titles and summaries through `tidy()` in `src/text.ts`: it prevents a lone word on the last line.
 - No cartoons, icons in circles, gradients or stock photos.
 - The logo is artwork in `src/components/Logo.astro`. Do not retype it in a font.
 
 ### The figures
+
+They must never make scrolling lag. `Figure.astro` paints each marble once and reuses the picture, and rests while out of sight. After a change, measure frames per second while scrolling on a large, sharp screen: it should stay at 60.
 
 `src/figure.ts` holds them all: network (AI), pawn, abacus, cube, gears, page, helix and marble. A figure is a list of marbles and lines in 3D, so a new one is a short function plus a name in `figures`. Each must mean something for its area and be recognisable at once. Science stays one small nod, last in the list: the site is about tech, AI, learning and play.
 
