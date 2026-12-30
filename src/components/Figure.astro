@@ -10,6 +10,7 @@ const { names } = Astro.props as { names: FigureName[] };
   const canvas = document.querySelector<HTMLCanvasElement>('.figure canvas')!, pen = canvas.getContext('2d')!;
   const list = canvas.dataset.names!.split(',').map((n) => figures[n as FigureName]);
   const parts = list.length > 1 ? [...document.querySelectorAll<HTMLElement>('.part')] : [];
+  const stops = parts.length ? document.querySelectorAll<HTMLElement>('.part, .story + .about') : [];
   const links = parts.length ? [...document.querySelectorAll<HTMLAnchorElement>('.bar nav a')] : [];
   let marked = false;
   const still = matchMedia('(prefers-reduced-motion: reduce)');
@@ -44,10 +45,10 @@ const { names } = Astro.props as { names: FigureName[] };
       if (Math.abs(raw - at[i]) < .001) at[i] = raw;
     });
     if (parts.length) {
-      const line = h * (phone ? .68 : .5), here = parts.findLast((p) => p.getBoundingClientRect().top <= line) ?? parts[0];
+      const line = h * (phone ? .68 : .5), here = [...stops].findLast((p) => p.getBoundingClientRect().top <= line) ?? parts[0];
       if (!here.classList.contains('now') || !marked) {
         marked = true;
-        parts.forEach((p) => p.classList.toggle('now', p === here));
+        stops.forEach((p) => p.classList.toggle('now', p === here));
         links.forEach((a) => a.hash === `#${here.id}` ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'));
       }
     }

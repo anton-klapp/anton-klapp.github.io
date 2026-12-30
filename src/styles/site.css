@@ -1,6 +1,6 @@
 /* ---------- Foundations ---------- */
 :root {
-  --ink: #101a2b; --soft: #5d6779; --line: #dde1e7; --tint: #f3f5f7; --blue: #2c5a94;
+  --ink: #101a2b; --soft: #5d6779; --line: #dde1e7; --tint: #f3f5f7; --blue: #2c5a94; --navy: #0a1a35;
   --edge: clamp(20px, 2.5vw, 40px);
   --bar: clamp(80px, 6.4vw, 96px);
   --round: clamp(14px, 1.3vw, 20px);
@@ -80,10 +80,25 @@ html:has(.story) { scroll-behavior: smooth }
 .part .rows { width: 100% }
 .part .name a { display: block; transition: color .25s } .part .name a:hover { color: var(--blue) }
 .opening { min-height: calc(100svh - var(--bar)); padding-bottom: calc(48px + var(--bar)) }
-.ending { min-height: 90svh; margin-bottom: 10svh }
+.part:last-child { margin-bottom: 10svh }
 .opening h1 { font-weight: 350; font-size: var(--t-hero); line-height: .98; letter-spacing: -.048em; margin-left: -.045em; max-width: 6.5em }
 .opening .big { margin-top: 1.3em }
 @media (min-width: 801px) { .js .part:not(.now) { opacity: .22 } }
+
+/* The white fade under the menu ends with the story, so it never touches the dark section */
+body:has(.about) .bar::after { display: none }
+.story::before { content: ""; grid-area: 1 / 1 / 2 / -1; align-self: start; position: sticky; top: calc(var(--bar) - 1px); z-index: 2; height: 25px; margin-inline: calc(-1 * var(--edge)); background: linear-gradient(#fff, #fff0); pointer-events: none }
+.story main, .story .figure { grid-row: 1 }
+
+/* ---------- About me: the dark ending ---------- */
+.about { --ink: #fff; --soft: #b3bfd4; --line: #ffffff2b; display: grid; grid-template: "text photo" 1fr "foot photo" auto / minmax(0, 56fr) minmax(0, 44fr); column-gap: clamp(24px, 3vw, 56px); min-height: calc(100svh - var(--bar)); scroll-margin-top: var(--bar); background: var(--navy); color: var(--ink) }
+.about .text { grid-area: text; align-self: center; padding: 48px 0 40px var(--edge) }
+.about .photo { grid-area: photo; position: relative; overflow: hidden }
+.about img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 0 }
+.about .foot { grid-area: foot; display: flex; justify-content: space-between; align-items: end; gap: 24px; padding: 0 0 var(--edge) var(--edge) }
+.about .foot .logo { height: clamp(76px, 7vw, 116px) }
+.about .go { margin: 0 0 -8px; white-space: nowrap }
+.about :focus-visible { outline-color: #fff }
 
 /* ---------- The page of one project ---------- */
 .wrap { width: 100%; max-width: 1920px; margin-inline: auto; padding: 0 var(--edge) var(--edge) }
@@ -117,7 +132,7 @@ dt { font-size: var(--t-small); color: var(--soft) }
 
 /* ---------- Smaller screens ---------- */
 @media (max-width: 800px) {
-  .bar::after { display: none }
+  .bar::after, .story::before { display: none }
   .menu { display: block }
   .bar nav:not(:popover-open) { display: none }
   .bar nav { position: fixed; inset: var(--bar) 0 0; flex-direction: column; gap: 0; width: 100%; padding: 12px var(--edge) var(--edge); background: #fff; overflow-y: auto; transition: opacity .3s, translate .45s var(--ease) }
@@ -136,7 +151,11 @@ dt { font-size: var(--t-small); color: var(--soft) }
   .story main { order: 2; margin-top: 0 }
   .part { min-height: 54svh; padding-block: 44px 24px; justify-content: flex-start; scroll-margin-top: calc(34svh + var(--bar)) }
   .opening { min-height: 52svh; padding-block: 36px 24px }
-  .ending { min-height: 58svh; margin-bottom: 0 }
+  .part:last-child { min-height: calc(66svh - var(--bar)); margin-bottom: 0 }
+  .about { grid-template: "text" auto "photo" auto "foot" auto / minmax(0, 1fr) }
+  .about .text { padding: 56px var(--edge) }
+  .about .photo { aspect-ratio: 4 / 5 }
+  .about .foot { padding: 40px var(--edge) 32px; flex-wrap: wrap; gap: 20px 24px }
   .body { grid-template-columns: minmax(0, 1fr) }
   dl { flex-flow: row wrap; gap: 16px 40px }
 }

@@ -9,13 +9,12 @@ export const site = {
   soon: 'Soon',
   missingFigure: 'marble' as FigureName,
   linkedin: 'https://www.linkedin.com/in/anton-klapp/',
-  linkedinLabel: 'Say hello on LinkedIn',
+  linkedinLabel: 'Let’s connect on LinkedIn',
 };
 
-// "About me": the end of the front page, and a page of its own
+// "About me": the dark section that ends the front page (first paragraph only), and a page of its own
 export const about = {
   title: 'About me',
-  figure: 'network' as FigureName,
   text: [
     'I am a life science strategy consultant with a background in molecular medicine, and curious about where life science and AI meet.',
     'This is where I learn by building: games and ideas that make complex things easier to understand and more fun to explore.',

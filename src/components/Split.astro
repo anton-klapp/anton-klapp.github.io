@@ -6,19 +6,19 @@ import Rows from './Rows.astro';
 import { site } from '../site';
 import { tidy } from '../text';
 
-const { items, figure, title, text, back, footer = true } = Astro.props as {
+const { items, figure, title, text, back } = Astro.props as {
   items: { title: string; label?: string; href?: string; out?: boolean }[];
-  figure: FigureName; title: string; text?: string | string[]; back: { label: string; href: string }; footer?: boolean;
+  figure: FigureName; title: string; text?: string; back: { label: string; href: string };
 };
 ---
 <div class="split">
   <main id="main" tabindex="-1">
     <a class="back" href={back.href}>{back.label}</a>
     <h1 class="name">{tidy(title)}</h1>
-    {[text ?? []].flat().map((t) => <p class="big">{tidy(t)}</p>)}
+    {text && <p class="big">{tidy(text)}</p>}
     {items.length > 0 && <Rows items={items} />}
     <slot />
   </main>
-  {footer && <footer><a href={site.linkedin} rel="me noopener">LinkedIn</a></footer>}
+  <footer><a href={site.linkedin} rel="me noopener">LinkedIn</a></footer>
   <Figure names={[figure]} />
 </div>

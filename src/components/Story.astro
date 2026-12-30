@@ -1,8 +1,9 @@
 ---
 // The front page. The text scrolls on the left, and the marbles on the right rebuild themselves for each area.
+import About from './About.astro';
 import Figure from './Figure.astro';
 import Rows from './Rows.astro';
-import { about, areas, site } from '../site';
+import { areas, site } from '../site';
 import { tidy } from '../text';
 import { getWork, soonRow, toItem } from '../content';
 
@@ -23,12 +24,7 @@ const parts = await Promise.all(areas.map(async (a) => ({ ...a, items: (await ge
         {a.items.length > most && <a class="go" href={`/${a.id}/`}>All {a.name.toLowerCase()}</a>}
       </section>
     ))}
-    <section class="part ending" id="about">
-      <h2 class="name"><a href="/about/">{about.title}</a></h2>
-      <p class="big">{tidy(about.text[0])}</p>
-      <Rows items={about.lines} />
-      <a class="go" href={site.linkedin} rel="me noopener">{site.linkedinLabel}</a>
-    </section>
   </main>
-  <Figure names={[site.figure, ...areas.map((a) => a.figure), about.figure]} />
+  <Figure names={[site.figure, ...areas.map((a) => a.figure)]} />
 </div>
+<About />

@@ -1,6 +1,6 @@
 # Anton Klapp's website
 
-"Learning with AI": a professional, playful place where visitors can see and try what Anton makes with AI. The front page is about the things, not about Anton. Who Anton is comes last: "About me" closes the front page and has one short page of its own (words in `src/site.ts`). Never name Anton's employer or clients.
+"Learning with AI": a professional, playful place where visitors can see and try what Anton makes with AI. The front page is about the things, not about Anton. Who Anton is comes last: "About me" (`About.astro`) is a dark navy section with the photo and the white logo. It closes the front page and is also its own page. Its words are in `src/site.ts`. It is the only dark section, so it stands apart. Never name Anton's employer or clients.
 
 Built with Astro. No database, no paid services. The code is on GitHub, and every push to `main` publishes it at https://anton-klapp.pages.dev through Cloudflare Pages. The old address, anton-klapp.github.io, only forwards visitors.
 

@@ -1,0 +1,23 @@
+---
+// "About me": the dark section that closes the front page, and the whole of /about/.
+import { Image } from 'astro:assets';
+import photo from '../assets/images/anton-klapp.jpg';
+import Logo from './Logo.astro';
+import Rows from './Rows.astro';
+import { about, site } from '../site';
+import { tidy } from '../text';
+const { page } = Astro.props as { page?: boolean };
+const Title = page ? 'h1' : 'h2';
+---
+<section class="about" id="about">
+  <div class="text">
+    <Title class="name">{about.title}</Title>
+    {(page ? about.text : about.text.slice(0, 1)).map((t) => <p class="big">{tidy(t)}</p>)}
+    <Rows items={about.lines} />
+  </div>
+  <div class="photo"><Image src={photo} alt={site.name} widths={[480, 800, 1333]} sizes="(max-width: 800px) 100vw, 44vw" quality={88} loading={page ? 'eager' : 'lazy'} /></div>
+  <div class="foot">
+    <Logo />
+    <a class="go" href={site.linkedin} rel="me noopener">{site.linkedinLabel}</a>
+  </div>
+</section>
