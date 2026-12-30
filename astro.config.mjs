@@ -2,7 +2,7 @@ import { defineConfig, fontProviders } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 
 // The one place that holds the site's address. .github/workflows/deploy.yml forwards the old one here.
-const address = 'https://antonklapp.pages.dev';
+const address = 'https://anton-klapp.pages.dev';
 
 export default defineConfig({
   site: process.env.CF_PAGES ? address : 'http://localhost:4321',

@@ -9,7 +9,7 @@ jobs:
   forward:
     runs-on: ubuntu-latest
     environment: { name: github-pages, url: '${{ steps.deploy.outputs.page_url }}' }
-    env: { NEW: 'https://antonklapp.pages.dev' }
+    env: { NEW: 'https://anton-klapp.pages.dev' }
     steps:
       - run: |
           mkdir old

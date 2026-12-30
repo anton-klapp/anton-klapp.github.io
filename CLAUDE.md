@@ -2,7 +2,7 @@
 
 "Learning with AI": a professional, playful place where visitors can see and try what Anton makes with AI. It is about the things, not about Anton, so there is no About section and no "this is me".
 
-Built with Astro. No database, no paid services. The code is on GitHub, and every push to `main` publishes it at https://antonklapp.pages.dev through Cloudflare Pages. The old address, anton-klapp.github.io, only forwards visitors.
+Built with Astro. No database, no paid services. The code is on GitHub, and every push to `main` publishes it at https://anton-klapp.pages.dev through Cloudflare Pages. The old address, anton-klapp.github.io, only forwards visitors.
 
 ## How it fits together
 
