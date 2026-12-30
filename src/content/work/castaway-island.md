@@ -7,18 +7,14 @@ image: ../../assets/images/castaway-island.jpg
 imageAlt: A castaway in a straw hat and a small red crab arrive at a palm island on a wooden raft
 play: /play/castaway-island/index.html
 facts:
-  Length: Roughly five to six hours
-  Controls: WASD, arrow keys, mouse or finger
-  Made with: Claude Code, Three.js and TypeScript
+  Made with: Claude Code
 ---
 
 ## The game
 
-A cosy 3D game in the browser. You wash up on a palm island with nothing but a straw hat, and have to find your way from there.
+You wash up on a palm island with nothing but a straw hat. The sun is out, the sea is calm, and nobody is in a hurry.
 
-There are four chapters. The first takes about 25 minutes, and each new one opens when the one before is finished. Your progress is saved in your browser.
-
-All models and sounds are made in code.
+It is a cosy game to enjoy at your own pace. Have a wander, and see where it takes you.
 
 ## Background
 

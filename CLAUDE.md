@@ -31,6 +31,7 @@ Copy `templates/work.md` to `src/content/work/name.md` and fill it in. The file 
 - The game's own chat publishes new versions straight to this repository (only `public/play/castaway-island/`). So run `git pull --rebase` before starting and before pushing, and never force a push.
 - The opening scene always plays in full (about 11 seconds), so wait for it before testing.
 - Do not spoil the story in texts or pictures: nothing beyond washing up on a palm island. The later chapters are a surprise in the game.
+- Keep the game's text a relaxed introduction: no tech words and nothing practical (browser, saving, controls, length, chapters).
 - The personal parts of the page are Anton's to write. Ask, do not invent.
 - Players' progress belongs to the web address, so a move to another address resets it.
 
