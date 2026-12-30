@@ -4,7 +4,7 @@ import type { FigureName } from './figure';
 export const site = {
   name: 'Anton Klapp',
   headline: 'Learning with AI',
-  intro: 'A place for games, experiments and ideas, all built with AI to find out what it can do.',
+  intro: 'Games, experiments and ideas, built with AI out of pure curiosity. Have a look around, and follow along as it grows.',
   figure: 'network' as FigureName,
   soon: 'Soon',
   missingFigure: 'marble' as FigureName,
