@@ -18,7 +18,6 @@ const { item, next } = Astro.props;
 const d = item.data, area = areaOf(d.area);
 const { Content } = await render(item);
 const facts = Object.entries({ ...d.facts, Year: String(d.date.getFullYear()) });
-const picture = d.image ?? (area.id === 'notes' ? undefined : area.image);
 ---
 <Base title={d.title} description={d.summary}>
   <div class="wrap page">
@@ -38,8 +37,8 @@ const picture = d.image ?? (area.id === 'notes' ? undefined : area.image);
               else b.onclick = () => { location.href = f.src; };
             }
           </script>
-        ) : picture && (
-          <Image class="lone" src={picture} alt={d.imageAlt} widths={[800, 1200, 1800]} sizes="92vw" loading="eager" quality={84} />
+        ) : d.image && (
+          <Image class="lone" src={d.image} alt={d.imageAlt} widths={[800, 1200, 1800]} sizes="92vw" loading="eager" quality={84} />
         )}
         <div class="body">
           <dl>{facts.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>

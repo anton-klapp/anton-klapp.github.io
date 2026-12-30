@@ -1,11 +1,11 @@
 ---
 import { tidy } from '../text';
 interface Item { title: string; label?: string; href?: string; out?: boolean }
-const { items, pictures } = Astro.props as { items: Item[]; pictures?: number[] };
+const { items } = Astro.props as { items: Item[] };
 ---
 <ul class="rows">
-  {items.map((i, n) => {
+  {items.map((i) => {
     const Tag = i.href ? 'a' : 'div';
-    return <li><Tag href={i.href} rel={i.out ? 'noopener' : undefined} data-picture={pictures?.[n]}><span class="row">{tidy(i.title)}</span>{i.label && <span class="label">{i.label}</span>}</Tag></li>;
+    return <li><Tag href={i.href} rel={i.out ? 'noopener' : undefined}><span class="row">{tidy(i.title)}</span>{i.label && <span class="label">{i.label}</span>}</Tag></li>;
   })}
 </ul>

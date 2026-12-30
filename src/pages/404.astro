@@ -1,8 +1,8 @@
 ---
 import Base from '../layouts/Base.astro';
 import Split from '../components/Split.astro';
-import { areaOf } from '../content';
+import { site } from '../site';
 ---
 <Base title="Page not found" noindex>
-  <Split items={[]} image={areaOf('notes').image} title="Page not found" back={{ label: 'Overview', href: '/' }} />
+  <Split items={[]} figure={site.endingFigure} title="Page not found" back={{ label: 'Overview', href: '/' }} />
 </Base>

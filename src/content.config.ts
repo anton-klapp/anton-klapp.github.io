@@ -11,7 +11,7 @@ const work = defineCollection({
     area: z.string().refine((a) => areas.some((x) => x.id === a), { error: `Use one of: ${areas.map((a) => a.id).join(', ')}` }),
     date: z.coerce.date(),                  // newest first
     summary: z.string().max(140).optional(),
-    image: image().optional(),              // without one, the area's picture is used
+    image: image().optional(),              // shown on its page, unless there is something to play
     imageAlt: z.string().default(''),
     status: z.string().optional(),          // e.g. In progress
     ready: z.boolean().default(true),       // false = listed, but without a page

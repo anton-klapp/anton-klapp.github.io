@@ -1,31 +1,26 @@
-import type { ImageMetadata } from 'astro';
-import opening from './assets/images/opening.jpg';
-import games from './assets/images/games.jpg';
-import learning from './assets/images/learning.jpg';
-import experiments from './assets/images/experiments.jpg';
-import tools from './assets/images/tools.jpg';
-import lifeScience from './assets/images/life-science.jpg';
-import notes from './assets/images/notes.jpg';
+import type { FigureName } from './figure';
 
 // Every word on the front page is here.
 export const site = {
   name: 'Anton Klapp',
   headline: 'Learning with AI',
   intro: 'A place for games, experiments and ideas, all built with AI to find out what it can do.',
-  opening,
+  figure: 'network' as FigureName,
   soon: 'Soon',
   ending: 'More is on the way',
+  endingFigure: 'marble' as FigureName,
   endingText: 'New things are added as they are made.',
   linkedin: 'https://www.linkedin.com/in/anton-klapp/',
   linkedinLabel: 'Say hello on LinkedIn',
 };
 
 // The areas, in the order they appear. The id is also the address: /games/
-export const areas: { id: string; name: string; text: string; image: ImageMetadata }[] = [
-  { id: 'games', name: 'Games', text: 'Small games to play in the browser, built from the first idea to the last pixel with AI.', image: games },
-  { id: 'learning', name: 'Learning', text: 'What if practising felt like playing? Ideas for making school subjects more fun.', image: learning },
-  { id: 'experiments', name: 'Experiments', text: 'Quick tests of what AI can do, and what it cannot do yet.', image: experiments },
-  { id: 'tools', name: 'Tools', text: 'Small, useful things that make everyday work a little easier.', image: tools },
-  { id: 'life-science', name: 'Life science', text: 'Complex science, made easier to see, explore and understand.', image: lifeScience },
-  { id: 'notes', name: 'Notes', text: 'What worked, what did not, and what to try next.', image: notes },
+// `figure` is what the marbles build for it, from src/figure.ts.
+export const areas: { id: string; name: string; text: string; figure: FigureName }[] = [
+  { id: 'games', name: 'Games', text: 'Small games to play in the browser, built from the first idea to the last pixel with AI.', figure: 'pawn' },
+  { id: 'learning', name: 'Learning', text: 'What if practising felt like playing? Ideas for making school subjects more fun.', figure: 'abacus' },
+  { id: 'experiments', name: 'Experiments', text: 'Quick tests of what AI can do, and what it cannot do yet.', figure: 'cube' },
+  { id: 'tools', name: 'Tools', text: 'Small, useful things that make everyday work a little easier.', figure: 'gears' },
+  { id: 'notes', name: 'Notes', text: 'What worked, what did not, and what to try next.', figure: 'page' },
+  { id: 'life-science', name: 'Life science', text: 'A small side track into biology and health, made easier to grasp.', figure: 'helix' },
 ];

@@ -9,7 +9,7 @@ const { area, next } = Astro.props;
 const items = (await getWork(area.id)).map(toItem);
 ---
 <Base title={area.name} description={area.text}>
-  <Split items={items} image={area.image} title={area.name} text={area.text} back={{ label: 'Overview', href: `/#${area.id}` }}>
+  <Split items={items} figure={area.figure} title={area.name} text={area.text} back={{ label: 'Overview', href: `/#${area.id}` }}>
     {!items.length && <p class="label">{site.soon}</p>}
     <a class="go" href={`/${next.id}/`}>{next.name}</a>
   </Split>
