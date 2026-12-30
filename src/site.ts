@@ -7,14 +7,12 @@ export const site = {
   intro: 'A place for games, experiments and ideas, all built with AI to find out what it can do.',
   figure: 'network' as FigureName,
   soon: 'Soon',
-  ending: 'More is on the way',
-  endingFigure: 'marble' as FigureName,
-  endingText: 'New things are added as they are made.',
+  missingFigure: 'marble' as FigureName,
   linkedin: 'https://www.linkedin.com/in/anton-klapp/',
   linkedinLabel: 'Say hello on LinkedIn',
 };
 
-// The page behind "About me" in the menu
+// "About me": the end of the front page, and a page of its own
 export const about = {
   title: 'About me',
   figure: 'network' as FigureName,
