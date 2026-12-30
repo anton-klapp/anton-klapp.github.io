@@ -9,11 +9,11 @@ const work = defineCollection({
   schema: ({ image }) => z.object({
     title: z.string(),
     area: z.string().refine((a) => areas.some((x) => x.id === a), { error: `Use one of: ${areas.map((a) => a.id).join(', ')}` }),
-    date: z.coerce.date(),                  // newest first
+    date: z.coerce.date(),                  // newest first, unfinished things last
     summary: z.string().max(140).optional(),
     image: image().optional(),              // shown on its page, unless there is something to play
     imageAlt: z.string().default(''),
-    status: z.string().optional(),          // e.g. In progress
+    status: z.string().optional(),          // instead of "Play" or "Soon"
     ready: z.boolean().default(true),       // false = listed, but without a page
     play: z.string().optional(),            // e.g. /play/my-game/index.html
     link: z.url().optional(),               // it lives on another website

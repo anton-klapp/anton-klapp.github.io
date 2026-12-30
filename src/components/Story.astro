@@ -4,7 +4,7 @@ import Figure from './Figure.astro';
 import Rows from './Rows.astro';
 import { areas, site } from '../site';
 import { tidy } from '../text';
-import { getWork, toItem } from '../content';
+import { getWork, soonRow, toItem } from '../content';
 
 const most = 3;   // an area shows this many of its newest things here
 const parts = await Promise.all(areas.map(async (a) => ({ ...a, items: (await getWork(a.id)).map(toItem) })));
@@ -19,7 +19,7 @@ const parts = await Promise.all(areas.map(async (a) => ({ ...a, items: (await ge
       <section class="part" id={a.id} data-area>
         <h2 class="name"><a href={`/${a.id}/`}>{a.name}</a></h2>
         <p class="big">{tidy(a.text)}</p>
-        {a.items.length ? <Rows items={a.items.slice(0, most)} /> : <p class="label">{site.soon}</p>}
+        <Rows items={a.items.length ? a.items.slice(0, most) : soonRow} />
         {a.items.length > most && <a class="go" href={`/${a.id}/`}>All {a.name.toLowerCase()}</a>}
       </section>
     ))}

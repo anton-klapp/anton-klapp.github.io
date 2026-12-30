@@ -58,6 +58,7 @@ footer a:hover, .back:hover, .full:hover, .go:hover { color: var(--ink) }
 .rows a, .rows li > div { display: flex; justify-content: space-between; align-items: baseline; gap: 24px; padding-block: clamp(14px, 1.95svh, 22px) }
 .row { font-weight: 350; font-size: var(--t-row); line-height: 1.2; letter-spacing: -.026em; transition: opacity .3s }
 .label { flex: none; transition: opacity .3s }
+.row:empty::before { content: "\200b" }   /* a line without a name keeps its height */
 .name + .rows, .big + .rows { margin-top: clamp(28px, 3vw, 48px) }
 @media (hover: hover) { .rows:has(a:hover) li:not(:hover) :is(.row, .label) { opacity: .4 } }
 

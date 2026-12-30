@@ -8,7 +8,7 @@ Built with Astro. No database, no paid services. The code is on GitHub, and ever
 
 - **Menu bar** (`Header.astro`): on every page, built from the areas list. On the front page its links scroll, elsewhere they open the area page. On phones they sit behind "Menu".
 - **Front page** (`Story.astro`): the text scrolls on the left, and one set of marbles on the right rebuilds itself into a figure for each area. On phones the figure stays at the top. An area shows its three newest things.
-- **Area page** (`/games/`, `Split.astro`): everything in that area, newest first. An empty area says "Soon".
+- **Area page** (`/games/`, `Split.astro`): everything in that area, newest first. An empty area shows one line that only says "Soon".
 - **Project page** (`/games/name/`): the game, tool or text itself.
 
 The areas and every word on the front page are in `src/site.ts`. To add, rename, reorder or remove an area, edit that list. An area needs one sentence and a `figure`; the scrolling follows by itself.
@@ -21,7 +21,7 @@ Copy `templates/work.md` to `src/content/work/name.md` and fill it in. The file 
 - **A web game or tool:** put its built files in `public/play/name/` with an `index.html` that uses relative paths, then set `play: /play/name/index.html`. With an `image`, that picture is the cover and nothing loads until someone presses Play. On phones Play opens the game as its own page, so a frame never traps scrolling.
 - **A piece of writing:** leave out `play` and write the text.
 - **Lives on another website:** set `link:`. No page is made.
-- **Not finished yet:** set `ready: false` and `status: In progress`. It is listed without a page. Remove both when it is done.
+- **Not finished yet:** set `ready: false`. It is listed last, without a page, as "Soon". Remove it when it is done.
 - **Picture:** `image: ../../assets/images/name.jpg` with an `imageAlt`. 3:2 works best.
 - The headings in the template are suggestions.
 
