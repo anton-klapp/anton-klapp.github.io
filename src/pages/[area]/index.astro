@@ -1,0 +1,16 @@
+---
+import Base from '../../layouts/Base.astro';
+import Split from '../../components/Split.astro';
+import { areas, site } from '../../site';
+import { getWork } from '../../content';
+
+export const getStaticPaths = () => areas.map((area) => ({ params: { area: area.id }, props: { area } }));
+const { area } = Astro.props;
+const items = (await getWork(area.id)).map(({ id, data: d }) => ({
+  title: d.title, label: d.status, out: !!d.link, image: d.image ?? area.image,
+  href: d.link ?? (d.ready ? `/${area.id}/${id}/` : undefined),
+}));
+---
+<Base title={area.name}>
+  <Split items={items} image={area.image} title={area.name} note={items.length ? undefined : site.soon} back={{ label: 'Overview', href: '/' }} />
+</Base>

@@ -1,34 +1,38 @@
 # Anton Klapp's website
 
-A personal hobby site: a place for playful things Anton builds with AI, mostly around making learning fun, and whatever else catches their curiosity. It is a home for projects, not a consultancy page.
+A professional place for Anton's own projects: games, experiments and whatever comes next. It is mainly for Anton. It is not a page about Anton, so it has no introduction, no About section and no slogans.
 
 Built with Astro. No database, no paid services. Every push to `main` publishes the site through GitHub Pages.
 
-## Adding things
+## How it fits together
 
-Copy a file from `templates/` and fill it in. The page, homepage card and menu item appear by themselves. A section with nothing in it is hidden, including from the menu.
+- **Front page:** a list of areas on the left, a picture on the right that follows the pointer.
+- **Area page** (`/games/`): everything in that area, newest first. An empty area says "Soon".
+- **Project page** (`/games/name/`): the game, tool or text itself.
 
-| To add | Copy | To |
-|---|---|---|
-| A project | `templates/project.md` | `src/content/projects/name.md` |
-| A piece of writing | `templates/insight.md` | `src/content/insights/name.md` |
-| A tool Anton likes | `templates/tool.md` | `src/content/tools/name.md` |
+Areas are listed in `src/site.ts`. To add, rename, reorder or remove one, edit that list. An area needs a picture.
 
-- **A web game:** put its built files in `public/play/name/` with an `index.html` that uses relative paths, then set `play: /play/name/index.html`. It runs in a frame on the project page with a full screen button.
-- **Not finished yet:** set `ready: false` and `status: Almost ready`. It shows on the homepage without a page or link. Remove both when it is done.
-- **Lives on another website:** set `link:` instead of `play:`.
-- **Keep it at the top:** `featured: true`. Otherwise the newest comes first.
-- The headings in a project are suggestions. Leave out what does not fit.
+## Adding something
 
-The first project, `first-game.md`, is a placeholder until the game is finished.
+Copy `templates/work.md` to `src/content/work/name.md` and fill it in. The file name becomes the address. The list, label and page follow by themselves.
+
+- **`area`** is one of the ids in `src/site.ts`.
+- **A web game or tool:** put its built files in `public/play/name/` with an `index.html` that uses relative paths, then set `play: /play/name/index.html`. It runs in a frame with a full screen button.
+- **A piece of writing:** leave out `play` and write the text.
+- **Lives on another website:** set `link:`. No page is made.
+- **Not finished yet:** set `ready: false` and `status: In progress`. It is listed without a page. Remove both when it is done.
+- **Picture:** `image: ../../assets/images/name.jpg` with an `imageAlt`. Without one, the area's picture is used.
+- The headings in the template are suggestions.
+
+`untitled-game.md` is a placeholder until Anton's first game is finished. Replace it then.
 
 ## Words
 
-Everything on every page is in `src/site.ts`. UK English, short and plain, first person. Do not announce things that are not there yet. Do not write personal claims Anton has not made. Never include client or employer information.
+As few as possible. UK English, plain and confident. Do not explain or introduce Anton, and do not sound like a beginner. Never include client or employer information.
 
 ## Look
 
-- White, near-black and blue. Orange (`--marble`) is only for the marble and the status dot.
+- White, near-black and calm blues. No bright accent colour.
 - All sizes come from the type scale at the top of `src/styles/site.css`. Do not add one-off sizes.
 - Run titles and summaries through `tidy()` in `src/text.ts`: it prevents a lone word on the last line.
 - No cartoons, icons in circles, gradients or stock photos.
@@ -36,15 +40,15 @@ Everything on every page is in `src/site.ts`. UK English, short and plain, first
 
 ### A new picture
 
-Each project gets its own paper landscape. Try several `seed` values small, then make the final one large:
+Try several `seed` values small, then make the final one large:
 
 ```bash
-node tools/landscape.cjs '{"seed":12,"pal":"night","b":[0.5,0.5,0.12],"w":420,"h":280,"span":560,"r":17}' /tmp/try.png
-node tools/landscape.cjs '{"seed":12,"pal":"night","b":[0.5,0.5,0.12],"w":1800,"h":1200,"span":560,"r":17,"spp":25}' /tmp/final.png
+node tools/landscape.cjs '{"seed":12,"pal":"deep"}' /tmp/try.png
+node tools/landscape.cjs '{"seed":12,"pal":"deep","w":1200,"h":1200,"spp":16}' /tmp/final.png
 node tools/finish.mjs /tmp/final.png src/assets/images/name.jpg
 ```
 
-`pal` is `blue`, `night` or `white`; `b` is where to look for a flat spot for the marble. A screenshot of the project works as well, in 3:2.
+`pal` is `sky`, `deep`, `ink`, `slate` or `mist`. A screenshot of the project works as well, if it still looks good when cropped to a tall shape.
 
 ## Before publishing
 

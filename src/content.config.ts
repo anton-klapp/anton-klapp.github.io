@@ -1,35 +1,24 @@
 import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
+import { areas } from './site';
 
-const md = (dir: string) => glob({ pattern: '**/[^_]*.md', base: `./src/content/${dir}` });
-
-const projects = defineCollection({
-  loader: md('projects'),
+// Everything on the site is one kind of file. `area` decides where it appears.
+const work = defineCollection({
+  loader: glob({ pattern: '[^_]*.md', base: './src/content/work' }),
   schema: ({ image }) => z.object({
     title: z.string(),
-    summary: z.string().max(140),
-    kind: z.string(),                       // e.g. Game. One or two words
+    area: z.string().refine((a) => areas.some((x) => x.id === a), { error: `Use one of: ${areas.map((a) => a.id).join(', ')}` }),
     date: z.coerce.date(),                  // newest first
-    image: image(),
+    summary: z.string().max(140).optional(),
+    image: image().optional(),              // without one, the area's picture is used
     imageAlt: z.string().default(''),
-    status: z.string().optional(),          // e.g. Almost ready. Shown with the orange dot
-    ready: z.boolean().default(true),       // false = shown on the homepage without a page
-    featured: z.boolean().default(false),   // moves it to the top
+    status: z.string().optional(),          // e.g. In progress
+    ready: z.boolean().default(true),       // false = listed, but without a page
     play: z.string().optional(),            // e.g. /play/my-game/index.html
-    link: z.url().optional(),               // the project lives on another website
+    link: z.url().optional(),               // it lives on another website
     facts: z.record(z.string(), z.string()).default({}),
   }),
 });
 
-const insights = defineCollection({
-  loader: md('insights'),
-  schema: z.object({ title: z.string(), summary: z.string().max(180), kind: z.string(), date: z.coerce.date() }),
-});
-
-const tools = defineCollection({
-  loader: md('tools'),
-  schema: z.object({ title: z.string(), summary: z.string().max(90), kind: z.string(), url: z.url(), order: z.number().default(100) }),
-});
-
-export const collections = { projects, insights, tools };
+export const collections = { work };

@@ -1,13 +1,8 @@
 ---
-import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
-import lost from '../assets/images/lost.jpg';
+import Split from '../components/Split.astro';
+import { areaOf } from '../content';
 ---
 <Base title="Page not found" noindex>
-  <section class="hero">
-    <div class="wrap">
-      <div class="lead"><h1><span>This one rolled </span><span>out of sight</span></h1><p><a class="more" href="/">Back to the start</a></p></div>
-      <Image class="lost" src={lost} alt="An orange marble alone in a white paper landscape" widths={[600, 1000, 1600]} sizes="92vw" loading="eager" />
-    </div>
-  </section>
+  <Split items={[]} image={areaOf('notes').image} title="Page not found" back={{ label: 'Overview', href: '/' }} />
 </Base>

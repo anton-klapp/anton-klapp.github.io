@@ -1,16 +1,13 @@
 import { getCollection } from 'astro:content';
+import { areas, site } from './site';
 
-const newest = (a: any, b: any) => b.data.date - a.data.date;
+export const getWork = async (area?: string) =>
+  (await getCollection('work', (w) => !area || w.data.area === area)).sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
 
-export const getProjects = async () =>
-  (await getCollection('projects')).sort((a, b) => Number(b.data.featured) - Number(a.data.featured) || newest(a, b));
-export const getInsights = async () => (await getCollection('insights')).sort(newest);
-export const getTools = async () => (await getCollection('tools')).sort((a, b) => a.data.order - b.data.order);
+export const areaOf = (id: string) => areas.find((a) => a.id === id)!;
 
-// A section and its menu item exist only when there is something in it.
-export const getMenu = async () => [
-  (await getProjects()).length && { label: 'Projects', href: '/#projects', path: '/projects/' },
-  (await getInsights()).length && { label: 'Insights', href: '/#insights', path: '/insights/' },
-  (await getTools()).length && { label: 'Toolbox', href: '/#toolbox', path: '/toolbox/' },
-  { label: 'About', href: '/#about', path: '/about/' },
-].filter((x) => !!x);
+// The small label on the right: how many are ready, or else what is happening.
+export const getAreas = async () => Promise.all(areas.map(async (a) => {
+  const all = await getWork(a.id), ready = all.filter((w) => w.data.ready).length;
+  return { title: a.name, href: `/${a.id}/`, image: a.image, label: ready ? String(ready) : all[0]?.data.status ?? site.soon };
+}));
