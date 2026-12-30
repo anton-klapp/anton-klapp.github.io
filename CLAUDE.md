@@ -6,6 +6,7 @@ Built with Astro. No database, no paid services. The code is on GitHub, and ever
 
 ## How it fits together
 
+- **Menu bar** (`Header.astro`): on every page, built from the areas list. On the front page its links scroll, elsewhere they open the area page. On phones they sit behind "Menu".
 - **Front page** (`Story.astro`): the text scrolls on the left, and one set of marbles on the right rebuilds itself into a figure for each area. On phones the figure stays at the top. An area shows its three newest things.
 - **Area page** (`/games/`, `Split.astro`): everything in that area, newest first. An empty area says "Soon".
 - **Project page** (`/games/name/`): the game, tool or text itself.

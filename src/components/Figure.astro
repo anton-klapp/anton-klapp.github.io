@@ -10,6 +10,8 @@ const { names } = Astro.props as { names: FigureName[] };
   const canvas = document.querySelector<HTMLCanvasElement>('.figure canvas')!, pen = canvas.getContext('2d')!;
   const list = canvas.dataset.names!.split(',').map((n) => figures[n as FigureName]);
   const parts = list.length > 1 ? [...document.querySelectorAll<HTMLElement>('.part')] : [];
+  const links = parts.length ? [...document.querySelectorAll<HTMLAnchorElement>('.bar nav a')] : [];
+  let marked = false;
   const still = matchMedia('(prefers-reduced-motion: reduce)');
   const at = list.slice(1).map(() => 0);   // how far each change has come, from 0 to 1
   const finger = { x: 0, y: 0, on: 0, goal: 0 };
@@ -43,7 +45,11 @@ const { names } = Astro.props as { names: FigureName[] };
     });
     if (parts.length) {
       const line = h * (phone ? .68 : .5), here = parts.findLast((p) => p.getBoundingClientRect().top <= line) ?? parts[0];
-      parts.forEach((p) => p.classList.toggle('now', p === here));
+      if (!here.classList.contains('now') || !marked) {
+        marked = true;
+        parts.forEach((p) => p.classList.toggle('now', p === here));
+        links.forEach((a) => a.hash === `#${here.id}` ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'));
+      }
     }
     const place = at.reduce((a, b) => a + b, 0), i = Math.min(list.length - 1, Math.floor(place));
     const s = scene(list[i], list[Math.min(list.length - 1, i + 1)], place - i, t);

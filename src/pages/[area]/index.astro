@@ -8,7 +8,7 @@ export const getStaticPaths = () => areas.map((area, i) => ({ params: { area: ar
 const { area, next } = Astro.props;
 const items = (await getWork(area.id)).map(toItem);
 ---
-<Base title={area.name} description={area.text}>
+<Base title={area.name} description={area.text} area={area.id}>
   <Split items={items} figure={area.figure} title={area.name} text={area.text} back={{ label: 'Overview', href: `/#${area.id}` }}>
     {!items.length && <p class="label">{site.soon}</p>}
     <a class="go" href={`/${next.id}/`}>{next.name}</a>

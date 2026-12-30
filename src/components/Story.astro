@@ -1,6 +1,5 @@
 ---
 // The front page. The text scrolls on the left, and the marbles on the right rebuild themselves for each area.
-import Logo from './Logo.astro';
 import Figure from './Figure.astro';
 import Rows from './Rows.astro';
 import { areas, site } from '../site';
@@ -11,12 +10,10 @@ const most = 3;   // an area shows this many of its newest things here
 const parts = await Promise.all(areas.map(async (a) => ({ ...a, items: (await getWork(a.id)).map(toItem) })));
 ---
 <div class="story">
-  <header><a class="home" href="/"><Logo /></a></header>
   <main id="main" tabindex="-1">
     <section class="part opening now">
       <h1>{tidy(site.headline)}</h1>
       <p class="big">{tidy(site.intro)}</p>
-      <nav aria-label="Areas">{areas.map((a) => <a href={`#${a.id}`}>{a.name}</a>)}</nav>
     </section>
     {parts.map((a) => (
       <section class="part" id={a.id} data-area>

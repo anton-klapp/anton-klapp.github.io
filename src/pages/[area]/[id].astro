@@ -2,7 +2,6 @@
 import { Image, getImage } from 'astro:assets';
 import { render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
-import Logo from '../../components/Logo.astro';
 import { site } from '../../site';
 import { tidy } from '../../text';
 import { getWork, areaOf } from '../../content';
@@ -20,9 +19,8 @@ const { Content } = await render(item);
 const share = d.image && (await getImage({ src: d.image, width: 1200, height: 630, fit: 'cover', format: 'jpg' })).src;
 const facts = Object.entries({ ...d.facts, Year: String(d.date.getFullYear()) });
 ---
-<Base title={d.title} description={d.summary} image={share}>
+<Base title={d.title} description={d.summary} image={share} area={area.id}>
   <div class="wrap page">
-    <header><a class="home" href="/"><Logo /></a></header>
     <main id="main" tabindex="-1">
       <article>
         <a class="back" href={`/${area.id}/`}>{area.name}</a>
