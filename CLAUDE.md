@@ -28,7 +28,8 @@ Copy `templates/work.md` to `src/content/work/name.md` and fill it in. The file 
 ### Castaway Island
 
 - The game lives in its own private project, `~/Projects/castaway-island`. Read `WEBSITE_HANDOVER.md` there. Change nothing in it, and never copy anything but the contents of its `dist/`: this repository is public.
-- New version: empty `public/play/castaway-island/`, copy `dist/` in again, test, publish.
+- The game's own chat publishes new versions straight to this repository (only `public/play/castaway-island/`). So run `git pull --rebase` before starting and before pushing, and never force a push.
+- The opening scene always plays in full (about 11 seconds), so wait for it before testing.
 - Do not spoil the story in texts or pictures: nothing beyond washing up on a palm island. The later chapters are a surprise in the game.
 - The personal parts of the page are Anton's to write. Ask, do not invent.
 - Players' progress belongs to the web address, so a move to another address resets it.
