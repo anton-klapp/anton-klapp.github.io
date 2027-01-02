@@ -18,7 +18,7 @@ export const about = {
   text: [
     'I am a strategy consultant in life science, with a background in molecular medicine.',
     'I am curious by nature, and the rise of AI means I can now bring my ideas to life in ways I could never have managed on my own.',
-    'This site brings the three together: my background, my curiosity and AI. It is where I try things out and share what comes of it, and you are welcome to follow along.',
+    'This site is a collection of everything I try out and what comes of it. You are welcome to follow along.',
   ],
 };
 
