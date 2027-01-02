@@ -18,7 +18,7 @@ export const about = {
   text: [
     'I am a strategy consultant in life science, with a background in molecular medicine.',
     'What keeps me curious is where the field is heading, and what AI can make possible along the way.',
-    'This site is where I explore that in practice, by building games and ideas with AI.',
+    'Here I follow whatever has caught my interest, and see how far AI can carry an idea from a first thought to something real.',
   ],
 };
 
@@ -26,6 +26,6 @@ export const about = {
 // `figure` is what the marbles build for it, from src/figure.ts.
 export const areas: { id: string; name: string; text: string; figure: FigureName }[] = [
   { id: 'games', name: 'Games', text: 'My own ideas and stories, turned into games by AI, which does all the coding and building.', figure: 'pawn' },
-  { id: 'learning', name: 'Learning', text: 'What if practising felt like playing? Ideas for making school subjects more fun.', figure: 'cradle' },
+  { id: 'learning', name: 'Learning', text: 'What if practising felt like playing? Ideas for making school subjects more fun.', figure: 'book' },
   { id: 'life-science', name: 'Life science', text: 'A small side track into biology and health, made easier to grasp.', figure: 'helix' },
 ];

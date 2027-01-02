@@ -74,13 +74,13 @@ const { names } = Astro.props as { names: FigureName[] };
       floor.drawImage(spot, (x0 + d.x * unit) * f - r, (y0 - d.y * unit) * f - r * .26, r * 2, r * .52);
     }
     pen.globalAlpha = .3; pen.drawImage(floor.canvas, 0, 0, wide, high); pen.globalAlpha = 1;
-    const lines = (all: typeof s.strokes) => { all.forEach((l, n) => {   // lines that look the same are drawn in one go
+    s.strokes.forEach((l, n) => {   // lines that look the same are drawn in one go
       const same = (o?: typeof l) => o && o.colour === l.colour && o.width === l.width && o.alpha === l.alpha;
-      if (!same(all[n - 1])) { pen.globalAlpha = l.alpha; pen.strokeStyle = css(l.colour); pen.lineWidth = Math.max(1, l.width * unit); pen.beginPath(); }
+      if (!same(s.strokes[n - 1])) { pen.globalAlpha = l.alpha; pen.strokeStyle = css(l.colour); pen.lineWidth = Math.max(1, l.width * unit); pen.beginPath(); }
       l.points.forEach(([x, y], k) => pen[k ? 'lineTo' : 'moveTo'](x0 + x * unit, y0 - y * unit));
-      if (!same(all[n + 1])) pen.stroke();
-    }); pen.globalAlpha = 1; };
-    lines(s.strokes.filter((l) => !l.front));
+      if (!same(s.strokes[n + 1])) pen.stroke();
+    });
+    pen.globalAlpha = 1;
     for (const m of s.balls) {
       let x = x0 + m.x * unit, y = y0 - m.y * unit; const r = m.r * unit;
       if (finger.on > .01) {   // marbles make a little room for the pointer
@@ -93,7 +93,6 @@ const { names } = Astro.props as { names: FigureName[] };
       pen.globalCompositeOperation = 'source-over';
       pen.drawImage(marble(m.shade, r * 2 * dots), x - r, y - r, r * 2, r * 2);
     }
-    lines(s.strokes.filter((l) => l.front));
     if (!quiet && seen) ask();
   };
   const ask = () => { asked ||= requestAnimationFrame(draw); };
