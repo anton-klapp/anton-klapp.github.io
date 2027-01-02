@@ -171,3 +171,4 @@ dt { font-size: var(--t-small); color: var(--soft) }
 @media (prefers-reduced-motion: reduce) {
   *, ::before, ::after, ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { transition: none !important; animation-duration: .01ms !important }
 }
+dd { text-wrap: balance }

@@ -7,7 +7,7 @@ image: ../../assets/images/castaway-island.jpg
 imageAlt: A castaway in a straw hat and a small red crab arrive at a palm island on a wooden raft
 play: /play/castaway-island/index.html
 facts:
-  Made with: Claude Code
+  Made with: Claude Code with Opus 5.5 and 5.6
 ---
 
 ## The game
