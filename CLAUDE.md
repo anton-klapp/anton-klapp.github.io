@@ -60,3 +60,7 @@ They must never make scrolling lag. `Figure.astro` paints each marble once and r
 ## Changing the address
 
 To move to `www.antonklapp.com`: buy the domain, add it in Cloudflare under the Pages project, Custom domains, then change `address` in `astro.config.mjs` and `NEW` in `.github/workflows/deploy.yml`, and push. Warn Anton first: progress in the games belongs to the address, so players start over.
+
+## Small logo
+
+The full "Anton Klapp" wordmark is the main logo. The small AK mark (K in front of the A, a fine gap between them) is used only where the wordmark does not fit: `public/favicon.svg` (bolder, wider gap, for 16 points) and `public/apple-touch-icon.png`. When an icon changes, raise the `?v=` number in `src/layouts/Base.astro`, or browsers keep showing the old one.
