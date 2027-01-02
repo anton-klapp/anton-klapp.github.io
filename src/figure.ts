@@ -29,34 +29,32 @@ const network = (): Figure => {
   };
 };
 
-// A puzzle cube: nine marbles on every side, each linked to its neighbours. It twists layer by layer in all
-// directions, then solves itself. Links to a twisting layer let go, and take hold of the next marble afterwards.
+// A puzzle cube of four by four marbles on every side, in blocks of two by two. Two rows turn together, in all
+// directions, and then it finds its way back. Links between the halves let go, and take hold of the next marble afterwards.
 type Point = [number, number, number];
 const cube = (): Figure => {
-  type Tile = { at: Point; out: Point; colour: number };   // its place in the cube, and the side it faces
-  const size = .45, tilt = .5, turn = sway(.2, .62), pace = 1.8, tiles: Tile[] = [];
-  const axis = (i: number, length: number) => [0, 1, 2].map((k) => k === i ? length : 0) as Point;
-  for (const i of [0, 1, 2]) for (const side of [-1, 1]) for (const p of [-1, 0, 1]) for (const q of [-1, 0, 1]) {
-    const at = axis(i, side); at[(i + 1) % 3] = p; at[(i + 2) % 3] = q;
-    tiles.push({ at, out: axis(i, side), colour: [[1, 3], [4, 2], [3, 0]][i][+(side > 0)] });
+  type Bead = { at: Point; out: Point[]; colour: number };   // its place, and the sides of the cube it belongs to
+  const step = .43, tilt = .5, turn = sway(.2, .62), pace = 1.8, rows = [-1.5, -.5, .5, 1.5], beads: Bead[] = [];
+  for (const x of rows) for (const y of rows) for (const z of rows) {
+    const at: Point = [x, y, z], out = [0, 1, 2].filter((i) => abs(at[i]) > 1).map((i) => [0, 1, 2].map((k) => k === i ? Math.sign(at[i]) : 0) as Point);
+    if (out.length) beads.push({ at, out, colour: [[[1, 0], [2, 3]], [[3, 1], [1, 2]]][+(x > 0)][+(y > 0)][+(z > 0)] });   // one colour for each block
   }
   const spin = (p: Point, i: number, a: number) => { const o = [...p] as Point, j = (i + 1) % 3, k = (i + 2) % 3; o[j] = p[j] * cos(a) - p[k] * sin(a); o[k] = p[j] * sin(a) + p[k] * cos(a); return o; };
-  const moved = (m: Tile, [i, layer]: number[]) => abs(m.at[i] - layer) < .1;
-  const twist = (all: Tile[], move: number[], part: number) => all.map((m): Tile => { const a = move[2] * part * PI / 2; return moved(m, move) ? { at: spin(m.at, move[0], a), out: spin(m.out, move[0], a), colour: m.colour } : m; });
-  const there = [[1, 1, 1], [0, -1, 1], [2, 1, -1], [1, -1, -1], [0, 1, 1], [2, 0, 1]], moves = [...there, ...[...there].reverse().map(([i, layer, way]) => [i, layer, -way])];
-  const states = [tiles]; for (const m of moves) states.push(twist(states[states.length - 1], m, 1));
-  const apart = (a: Point, b: Point) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
-  const pairs = states.map((all) => all.flatMap((a, i) => all.flatMap((b, j) => j > i && (apart(a.out, b.out) < .1 ? apart(a.at, b.at) < 1.1 : apart(a.at, b.at) < .1) ? [[i, j]] : [])));   // side by side, or around the same edge
-  const spot = (m: Tile) => [0, 1, 2].map((k) => (m.at[k] * 1.15 + m.out[k] * .4) * size) as Point;   // spread towards the edges, so the corners stay sharp
-  const now = (t: number) => { const c = (t / pace) % (moves.length + 1), k = floor(c), q = smooth((c - k) * 1.4); return k < moves.length ? { k, q, all: twist(states[k], moves[k], q) } : { k: 0, q: 0, all: tiles }; };   // rests for a moment once solved
+  const moved = (m: Bead, [i, half]: number[]) => m.at[i] * half > 0;
+  const twist = (all: Bead[], move: number[], part: number) => all.map((m): Bead => { const a = move[2] * part * PI / 2; return moved(m, move) ? { at: spin(m.at, move[0], a), out: m.out.map((o) => spin(o, move[0], a)), colour: m.colour } : m; });
+  const there = [[1, 1, 1], [0, -1, 1], [2, 1, -1], [1, -1, -1], [0, 1, 1], [2, 1, 1]], moves = [...there, ...[...there].reverse().map(([i, half, way]) => [i, half, -way])];
+  const states = [beads]; for (const m of moves) states.push(twist(states[states.length - 1], m, 1));
+  const pairs = states.map((all) => all.flatMap((a, i) => all.flatMap((b, j) => j > i && Math.hypot(a.at[0] - b.at[0], a.at[1] - b.at[1], a.at[2] - b.at[2]) < 1.1 ? [[i, j]] : [])));
+  const now = (t: number) => { const c = (t / pace) % (moves.length + 1), k = floor(c), q = smooth((c - k) * 1.4); return k < moves.length ? { k, q, all: twist(states[k], moves[k], q) } : { k: 0, q: 0, all: beads }; };   // rests for a moment when it is back
+  const spot = (m: Bead) => m.at.map((c) => c * step) as Point;
   // How much a marble faces the visitor: those on the far side are left out
-  const facing = (m: Tile, t: number) => {
-    const a = turn(t), see = ([x, y, z]: Point) => { const Z = z * cos(a) - x * sin(a); return [x * cos(a) + z * sin(a), y * cos(tilt) - Z * sin(tilt), Z * cos(tilt) + y * sin(tilt)]; }, n = see(m.out), p = see(spot(m));
-    return n[2] * (near - p[2]) - n[0] * p[0] - n[1] * p[1];
+  const facing = (m: Bead, t: number) => {
+    const a = turn(t), see = ([x, y, z]: Point) => { const Z = z * cos(a) - x * sin(a); return [x * cos(a) + z * sin(a), y * cos(tilt) - Z * sin(tilt), Z * cos(tilt) + y * sin(tilt)]; }, p = see(spot(m));
+    return max(...m.out.map((o) => { const n = see(o); return n[2] * (near - p[2]) - n[0] * p[0] - n[1] * p[1]; }));
   };
   return {
     turn, tilt,
-    at: (t) => now(t).all.map((m): Marble => [...spot(m), .118 * smooth(facing(m, t) / .9), m.colour]),
+    at: (t) => now(t).all.map((m): Marble => [...spot(m), .112 * smooth(facing(m, t) / .9), m.colour]),
     lines: (t) => {
       const { k, q, all } = now(t), seen = all.map((m) => facing(m, t) > .25), spots = all.map(spot), hold = smooth(max(1 - q * 6, q * 6 - 5));
       return pairs[q < .5 ? k : k + 1].filter(([i, j]) => seen[i] && seen[j]).flatMap(([i, j]): Line[] => {
