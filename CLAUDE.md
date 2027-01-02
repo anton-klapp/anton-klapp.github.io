@@ -37,7 +37,7 @@ Copy `templates/work.md` to `src/content/work/name.md` and fill it in. The file 
 
 ## Words
 
-Short, for visitors who know nothing about the site. UK English, plain and confident, about what something is or lets you do. One sentence per area. Outside "About me", do not introduce Anton. Do not sound like a beginner. Never include client or employer information.
+Short, for visitors who know nothing about the site. UK English, plain and confident, about what something is or lets you do. One sentence per area. Outside "About me", do not introduce Anton. Do not sound like a beginner. Do not invite people to get in touch: that is not what the site is for. The LinkedIn link is enough. Never include client or employer information.
 
 ## Look
 
