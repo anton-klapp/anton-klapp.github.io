@@ -17,15 +17,15 @@ export const about = {
   title: 'About me',
   text: [
     'I am a strategy consultant in life science, with a background in molecular medicine.',
-    'What keeps me curious is where the field is heading, what AI can make possible, and how I can use it to bring my own ideas to life.',
-    'Here I follow whatever has caught my interest, and see how far AI can take it.',
+    'AI may change almost everything, from how we research, learn and teach science to who gets to build a game.',
+    'That fascinates me, and this is where I put my own thoughts and ideas to the test. Let’s see where it takes me. You are welcome to follow along.',
   ],
 };
 
 // The areas, in the order they appear. The id is also the address: /games/
 // `figure` is what the marbles build for it, from src/figure.ts.
 export const areas: { id: string; name: string; text: string; figure: FigureName }[] = [
-  { id: 'games', name: 'Games', text: 'My own ideas and stories, turned into games by AI, which does all the coding and building.', figure: 'pawn' },
-  { id: 'learning', name: 'Learning', text: 'What if practising felt like playing? Ideas for making school subjects more fun.', figure: 'book' },
+  { id: 'games', name: 'Games', text: 'My own ideas and stories, turned into games by AI, which does all the coding and building.', figure: 'game' },
+  { id: 'learning', name: 'Learning', text: 'What if practising felt like playing? Ideas for making school subjects more fun.', figure: 'tree' },
   { id: 'life-science', name: 'Life science', text: 'A small side track into biology and health, made easier to grasp.', figure: 'helix' },
 ];

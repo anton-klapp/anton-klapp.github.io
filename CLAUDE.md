@@ -51,7 +51,7 @@ Short, for visitors who know nothing about the site. UK English, plain and confi
 
 They must never make scrolling lag. `Figure.astro` paints each marble once and reuses the picture, and rests while out of sight. After a change, measure frames per second while scrolling on a large, sharp screen: it should stay at 60.
 
-`src/figure.ts` holds them all: network (AI), pawn, book (learning), abacus, cube, gears, page, helix and marble. A figure is a list of marbles and lines in 3D, so a new one is a short function plus a name in `figures`. All of them share the style of the network and the DNA: light marbles, thin pale lines between them and air inside. There is no fixed size: not tiny, just never giant marbles that make the figure look clumsy. Each must mean something for its area and be recognisable at once. Science stays one small nod, last in the list: the site is about tech, AI, learning and play.
+`src/figure.ts` holds them all: network (AI), game (three in a row in 3D), tree (learning), abacus, cube, gears, page, helix and marble. A figure is a list of marbles and lines in 3D, so a new one is a short function plus a name in `figures`. Choose things that really are points joined by lines, such as a network, a molecule, a grid or a tree. Everyday objects covered in marbles look forced. All of them share the style of the network and the DNA: light marbles, thin pale lines between them and air inside. There is no fixed size: not tiny, just never giant marbles that make the figure look clumsy. Each must mean something for its area and be recognisable at once. Science stays one small nod, last in the list: the site is about tech, AI, learning and play.
 
 ## Before publishing
 

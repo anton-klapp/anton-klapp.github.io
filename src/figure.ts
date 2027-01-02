@@ -28,32 +28,42 @@ const network = (): Figure => {
   };
 };
 
-// A pawn in outline: small marbles where its rings and its sides meet
-const pawn = (): Figure => {
-  const head = [-1, -.36, .22, .82].map((a): number[] => [.38 * cos(a), .61 + .38 * sin(a), .068, 1]);
-  const outline = [[.64, -1, .084, 0], [.57, -.74, .08, 0], [.34, -.47, .072, 1], [.21, -.14, .064, 1], [.38, .12, .072, 0], ...head];
-  const n = 8, top: Marble = [0, .99, 0, .07, 1], point = ([R, y]: number[], k: number): [number, number, number] => [R * cos(k / n * TAU), y, R * sin(k / n * TAU)];
-  const all = [...outline.flatMap((o) => [...Array(n)].map((_, k): Marble => [...point(o, k), o[2], o[3]])), top], lines: Line[] = [];
-  for (const o of outline) lines.push({ points: [...Array(n + 1)].map((_, k) => point(o, k)), width: .01, colour: 3 });
-  for (let k = 0; k < n; k++) lines.push({ points: [...outline.map((o) => point(o, k)), [0, .99, 0]], width: .01, colour: 3 });
-  return { at: () => all, lines, turn: (t) => t * .22, tilt: .2 };
+// Three in a row, in three dimensions. The two players take turns, and the dark one wins on the seventh move.
+const game = (): Figure => {
+  const g = .62, steps = [-1, 0, 1], lines: Line[] = [], points: number[][] = [];
+  for (const a of steps) for (const b of steps) {
+    for (const [from, to] of [[[-1, a, b], [1, a, b]], [[a, -1, b], [a, 1, b]], [[a, b, -1], [a, b, 1]]]) lines.push({ points: [from, to].map(([x, y, z]) => [x * g, y * g, z * g]), width: .012, colour: 3 });
+    for (const c of steps) points.push([a, b, c]);
+  }
+  const moves = [[0, 0, 0], [-1, 1, 0], [1, -1, 1], [-1, 1, -1], [-1, 1, 1], [1, -1, -1], [0, 0, 1]], order = points.map((p) => moves.findIndex((m) => m.every((v, i) => v === p[i])));
+  const clock = (t: number) => (t * .8 + 8.5) % 16, clear = (c: number) => 1 - smooth((c - 14.6) * 1.1);
+  return {
+    turn: sway(.22, .56), tilt: .36,
+    at: (t) => { const c = clock(t); return points.map(([x, y, z], i): Marble => {
+      const k = order[i], q = k < 0 ? 0 : smooth((c - k) * 1.5) * clear(c);
+      return [x * g, y * g, z * g, mix(.042, .1, q), q < .02 ? 3 : k % 2 ? 2 : 0]; }); },
+    lines: (t) => { const c = clock(t), q = smooth((c - 7.3) * 1.1), e = smooth((c - 14.2) * 1.4), at = (p: number): [number, number, number] => [mix(1, -1, p) * g, mix(-1, 1, p) * g, g];
+      return q > e ? [...lines, { points: [at(e), at(q)], width: .03, colour: 0 }] : lines; },
+  };
 };
 
-// An open book, and one page that keeps turning
-const book = (): Figure => {
-  const n = 9, d = .7, low = -.3, width = .012, colour = 3;
-  const leaf = (angle: number, bend: number, lag = 0) => [...Array(n)].map((_, i) => { const u = i / (n - 1), a = angle + bend * (1 - u) - lag * u; return [u * 1.02 * cos(a), low + u * 1.02 * sin(a)]; });
-  const edge = (path: number[][], r: number, c: number): Marble[] => [...[-d, d].flatMap((z) => path.slice(1).map(([x, y]): Marble => [x, y, z, r, c])), ...[...Array(7)].map((_, k): Marble => [path[n - 1][0], path[n - 1][1], -d + (k + 1) / 4 * d, r, c])];
-  const sides = (path: number[][]): Line[] => [{ points: [...path.map(([x, y]): [number, number, number] => [x, y, -d]), ...[...path].reverse().map(([x, y]): [number, number, number] => [x, y, d])], width, colour }];
-  const pages = [leaf(.1, .55), leaf(PI - .1, -.55)], rows = [1, 2, 3, 4, 5].map((k) => [-d + k / 3 * d, k === 5 ? 5 : 8]);
-  const still: Marble[] = [...pages.flatMap((p) => edge(p, .062, 0)), ...[...Array(9)].map((_, k): Marble => [0, low, -d + k / 4 * d, .062, 0]),
-    ...pages.flatMap((p) => rows.flatMap(([z, end], k) => p.slice(2, end).flatMap(([x, y], i): Marble[] => (i + k) % 3 ? [] : [[x, y, z, .046, 2]])))];
-  const ruled: Line[] = [...pages.flatMap(sides), ...pages.flatMap((p) => rows.map(([z, end]): Line => ({ points: p.slice(2, end).map(([x, y]) => [x, y, z]), width, colour })))];
-  const turned = (t: number) => smooth((t * .2 % 1) * 1.35 - .1), page = (q: number) => leaf(mix(.1, PI - .1, q), mix(.55, -.55, q), .55 * sin(q * PI));
+// One thing learnt leads to the next: a tree with evenly spread branches, and small sparks on their way up
+const tree = (): Figure => {
+  const sizes = [1, 3, 6, 12], far = [0, .5, .92, 1.3], all: Marble[] = [[0, -1.04, 0, .1, 0]], lines: Line[] = [], first: number[] = [];
+  sizes.forEach((n, l) => {
+    first.push(all.length);
+    for (let k = 0; k < n; k++) {
+      const a = ((k + .5) / n - .5) * 2.35, parent = l ? first[l - 1] + floor(k * sizes[l - 1] / n) : 0, from = all[parent];
+      const me: Marble = [far[l] * sin(a), -.5 + far[l] * cos(a), l ? sin(k * 2.4 + l * 1.9) * .1 * l : 0, [.1, .088, .078, .068][l], [0, 0, 1, 2][l]];
+      all.push(me); lines.push({ points: [[from[0], from[1], from[2]], [me[0], me[1], me[2]]], width: .014, colour: 3 });
+    }
+  });
+  const pick = random(5), sparks = [...Array(12)].map(() => [floor(pick() * 12), pick()]), path = (k: number) => [0, 1, first[1] + floor(k / 4), first[2] + floor(k / 2), first[3] + k];
   return {
-    turn: sway(.22, -.3), tilt: .55,
-    at: (t) => { const q = turned(t); return [...still, ...edge(page(q), .058 * min(1, q * 12, (1 - q) * 12), 1)]; },   // gone while it lies flat, so it can start over unseen
-    lines: (t) => [...ruled, ...sides(page(turned(t)))],
+    turn: sway(.42, .2), tilt: .1, lines,
+    at: (t) => [...all, ...sparks.map(([k, s]): Marble => {
+      const p = (t * .1 + s) % 1 * 4, i = min(3, floor(p)), a = all[path(k)[i]], b = all[path(k)[i + 1]], q = p - i;
+      return [mix(a[0], b[0], q), mix(a[1], b[1], q), mix(a[2], b[2], q), .028 * sin(p / 4 * PI), 1]; })],
   };
 };
 
@@ -132,7 +142,7 @@ const page = (): Figure => {
 
 const marble = (): Figure => ({ at: () => [[0, -.25, 0, .42, 1]], turn: () => 0, tilt: .2, shade: 13 });
 
-export const figures = { network: network(), pawn: pawn(), book: book(), abacus: abacus(), cube: cube(), gears: gears(), helix: helix(), page: page(), marble: marble() };
+export const figures = { network: network(), game: game(), tree: tree(), abacus: abacus(), cube: cube(), gears: gears(), helix: helix(), page: page(), marble: marble() };
 export type FigureName = keyof typeof figures;
 
 // A marble's colour is one of the ready-made shades: from `a` to `b` (blend), then paler with distance (fog)
