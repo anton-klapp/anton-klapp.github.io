@@ -9,6 +9,7 @@ export type RGB = [number, number, number];
 export const colours: RGB[] = [[25, 44, 82], [44, 98, 172], [124, 170, 219], [186, 209, 232], [233, 238, 243]];
 
 const { PI, sin, cos, sqrt, round, max, min, abs, floor } = Math, TAU = PI * 2;
+const near = 5.2;   // how far away the visitor stands
 const sway = (size: number, middle = 0) => (t: number) => middle + sin(t * .45) * size;
 const random = (seed: number) => () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
 const mix = (a: number, b: number, p: number) => a + (b - a) * p;
@@ -28,42 +29,66 @@ const network = (): Figure => {
   };
 };
 
-// Three in a row, in three dimensions. The two players take turns, and the dark one wins on the seventh move.
-const game = (): Figure => {
-  const g = .62, steps = [-1, 0, 1], lines: Line[] = [], points: number[][] = [];
-  for (const a of steps) for (const b of steps) {
-    for (const [from, to] of [[[-1, a, b], [1, a, b]], [[a, -1, b], [a, 1, b]], [[a, b, -1], [a, b, 1]]]) lines.push({ points: [from, to].map(([x, y, z]) => [x * g, y * g, z * g]), width: .012, colour: 3 });
-    for (const c of steps) points.push([a, b, c]);
+// A puzzle cube: nine marbles on every side. It twists layer by layer in all directions, then solves itself.
+type Point = [number, number, number];
+const cube = (): Figure => {
+  type Tile = { at: Point; out: Point; u: Point; v: Point; colour: number };   // its place, the side it faces, and the two edges of its square
+  const size = .43, tilt = .5, turn = sway(.2, .62), pace = 1.8, tiles: Tile[] = [];
+  const axis = (i: number, length: number) => [0, 1, 2].map((k) => k === i ? length : 0) as Point;
+  for (const i of [0, 1, 2]) for (const side of [-1, 1]) for (const p of [-1, 0, 1]) for (const q of [-1, 0, 1]) {
+    const at = axis(i, side); at[(i + 1) % 3] = p; at[(i + 2) % 3] = q;
+    tiles.push({ at, out: axis(i, side), u: axis((i + 1) % 3, 1), v: axis((i + 2) % 3, 1), colour: [[1, 3], [4, 2], [3, 0]][i][+(side > 0)] });
   }
-  const moves = [[0, 0, 0], [-1, 1, 0], [1, -1, 1], [-1, 1, -1], [-1, 1, 1], [1, -1, -1], [0, 0, 1]], order = points.map((p) => moves.findIndex((m) => m.every((v, i) => v === p[i])));
-  const clock = (t: number) => (t * .8 + 8.5) % 16, clear = (c: number) => 1 - smooth((c - 14.6) * 1.1);
+  const spin = (p: Point, i: number, a: number) => { const o = [...p] as Point, j = (i + 1) % 3, k = (i + 2) % 3; o[j] = p[j] * cos(a) - p[k] * sin(a); o[k] = p[j] * sin(a) + p[k] * cos(a); return o; };
+  const twist = (all: Tile[], [i, layer, way]: number[], part: number) => all.map((m): Tile => {
+    if (abs(m.at[i] - layer) > .1) return m;
+    const a = way * part * PI / 2; return { at: spin(m.at, i, a), out: spin(m.out, i, a), u: spin(m.u, i, a), v: spin(m.v, i, a), colour: m.colour };
+  });
+  const there = [[1, 1, 1], [0, -1, 1], [2, 1, -1], [1, -1, -1], [0, 1, 1], [2, 0, 1]], moves = [...there, ...[...there].reverse().map(([i, layer, way]) => [i, layer, -way])];
+  const states = [tiles]; for (const m of moves) states.push(twist(states[states.length - 1], m, 1));
+  const now = (t: number) => { const c = (t / pace) % (moves.length + 1), k = floor(c); return k < moves.length ? twist(states[k], moves[k], smooth((c - k) * 1.4)) : tiles; };   // rests for a moment once solved
+  const spot = (m: Tile, u = 0, v = 0) => [0, 1, 2].map((k) => (m.at[k] + m.out[k] / 2 + m.u[k] * u + m.v[k] * v) * size) as Point;
+  // How much a square faces the visitor: those on the far side are left out
+  const facing = (m: Tile, t: number) => {
+    const a = turn(t), see = ([x, y, z]: Point) => { const Z = z * cos(a) - x * sin(a); return [x * cos(a) + z * sin(a), y * cos(tilt) - Z * sin(tilt), Z * cos(tilt) + y * sin(tilt)]; }, n = see(m.out), p = see(spot(m));
+    return n[2] * (near - p[2]) - n[0] * p[0] - n[1] * p[1];
+  };
   return {
-    turn: sway(.22, .56), tilt: .36,
-    at: (t) => { const c = clock(t); return points.map(([x, y, z], i): Marble => {
-      const k = order[i], q = k < 0 ? 0 : smooth((c - k) * 1.5) * clear(c);
-      return [x * g, y * g, z * g, mix(.042, .1, q), q < .02 ? 3 : k % 2 ? 2 : 0]; }); },
-    lines: (t) => { const c = clock(t), q = smooth((c - 7.3) * 1.1), e = smooth((c - 14.2) * 1.4), at = (p: number): [number, number, number] => [mix(1, -1, p) * g, mix(-1, 1, p) * g, g];
-      return q > e ? [...lines, { points: [at(e), at(q)], width: .03, colour: 0 }] : lines; },
+    turn, tilt,
+    at: (t) => now(t).map((m): Marble => [...spot(m), .14 * smooth(facing(m, t) / .9), m.colour]),
+    lines: (t) => now(t).filter((m) => facing(m, t) > 0).map((m): Line => ({ points: [[-.5, -.5], [.5, -.5], [.5, .5], [-.5, .5], [-.5, -.5]].map(([u, v]) => spot(m, u, v)), width: .012, colour: 3 })),
   };
 };
 
-// One thing learnt leads to the next: a tree with evenly spread branches, and small sparks on their way up
-const tree = (): Figure => {
-  const sizes = [1, 3, 6, 12], far = [0, .5, .92, 1.3], all: Marble[] = [[0, -1.04, 0, .1, 0]], lines: Line[] = [], first: number[] = [];
-  sizes.forEach((n, l) => {
-    first.push(all.length);
-    for (let k = 0; k < n; k++) {
-      const a = ((k + .5) / n - .5) * 2.35, parent = l ? first[l - 1] + floor(k * sizes[l - 1] / n) : 0, from = all[parent];
-      const me: Marble = [far[l] * sin(a), -.5 + far[l] * cos(a), l ? sin(k * 2.4 + l * 1.9) * .1 * l : 0, [.1, .088, .078, .068][l], [0, 0, 1, 2][l]];
-      all.push(me); lines.push({ points: [[from[0], from[1], from[2]], [me[0], me[1], me[2]]], width: .014, colour: 3 });
-    }
+// A brain seen from the side, as a network: each part has its own colour, and thoughts travel along the links
+const brain = (): Figure => {
+  const corners = [[-1.05, 0], [-1.03, .28], [-.87, .55], [-.6, .76], [-.25, .87], [.1, .88], [.45, .79], [.75, .6], [.97, .33], [1.05, .03], [.97, -.2], [.78, -.3], [.5, -.3], [.2, -.4], [-.15, -.51], [-.45, -.5], [-.63, -.36], [-.66, -.2], [-.86, -.17]];
+  const edge = corners.flatMap((_, i) => {   // a soft curve through the corners
+    const [a, b, c, d] = [-1, 0, 1, 2].map((k) => corners[(i + k + corners.length) % corners.length]);
+    return [...Array(12)].map((_, j) => [0, 1].map((k) => { const s = j / 12; return .5 * (2 * b[k] + (c[k] - a[k]) * s + (2 * a[k] - 5 * b[k] + 4 * c[k] - d[k]) * s * s + (3 * b[k] - a[k] - 3 * c[k] + d[k]) * s ** 3); }));
   });
-  const pick = random(5), sparks = [...Array(12)].map(() => [floor(pick() * 12), pick()]), path = (k: number) => [0, 1, first[1] + floor(k / 4), first[2] + floor(k / 2), first[3] + k];
+  const inside = (x: number, y: number) => edge.reduce((on, [ax, ay], i) => { const [bx, by] = edge[(i + 1) % edge.length]; return (ay > y) !== (by > y) && x < (bx - ax) * (y - ay) / (by - ay) + ax ? !on : on; }, false);
+  const below = (x: number, y: number) => y < -.2 + (x + .66) * .36 && x < .5;   // under the deep fold at the side
+  const part = (x: number, y: number) => below(x, y) ? 2 : x < -.05 + y * .25 ? 0 : x < .6 ? 1 : 2;
+  const gap = .205, pick = random(11), nodes: Marble[] = [], links: [Marble, Marble][] = [];
+  let way = gap; edge.forEach(([x, y], i) => { const [a, b] = edge[(i || edge.length) - 1]; way += i ? Math.hypot(x - a, y - b) : 0; if (way >= gap && (i < edge.length - 6)) { way -= gap; nodes.push([x, y, 0, .064, part(x, y)]); } });
+  for (let i = 0; i < 1500; i++) { const x = pick() * 2.2 - 1.1, y = pick() * 1.5 - .55; if (nodes.every((m) => Math.hypot(m[0] - x, m[1] - y) > gap * .95) && inside(x, y)) nodes.push([x, y, (pick() - .5) * .7, .058 + pick() * .022, part(x, y)]); }
+  // Neighbours are linked when nothing stands between them, so no links cross
+  const link = (set: Marble[], ok: (a: Marble, b: Marble) => boolean) => set.forEach((a, i) => set.slice(i + 1).forEach((b) => {
+    const x = (a[0] + b[0]) / 2, y = (a[1] + b[1]) / 2, r = Math.hypot(a[0] - b[0], a[1] - b[1]) / 2;
+    if (r < gap * 1.2 && ok(a, b) && set.every((c) => c === a || c === b || Math.hypot(c[0] - x, c[1] - y) >= r)) links.push([a, b]);
+  }));
+  link(nodes, (a, b) => inside((a[0] + b[0]) / 2, (a[1] + b[1]) / 2) && (below(a[0], a[1]) === below(b[0], b[1]) || a[0] > .25));
+  const small = [[0, 0], ...[...Array(9)].map((_, k) => [cos(k / 9 * TAU) * .29, sin(k / 9 * TAU) * .17])].map(([x, y]): Marble => [.69 + x, -.56 + y, 0, .054, 0]);
+  const stem = [[.25, -.55], [.3, -.72], [.35, -.89], [.39, -1.06]].map(([x, y]): Marble => [x, y, 0, .058, 1]);
+  link(small, () => true); stem.slice(1).forEach((m, i) => links.push([stem[i], m]));
+  const close = (set: Marble[], to: Marble) => set.reduce((a, b) => Math.hypot(a[0] - to[0], a[1] - to[1]) < Math.hypot(b[0] - to[0], b[1] - to[1]) ? a : b);
+  links.push([close(nodes, stem[0]), stem[0]], [stem[1], close(small, stem[1])], [close(nodes, small[3]), small[3]]);
+  const all = [...nodes, ...small, ...stem], sparks = [...Array(22)].map(() => [floor(pick() * links.length), pick()]);
   return {
-    turn: sway(.42, .2), tilt: .1, lines,
-    at: (t) => [...all, ...sparks.map(([k, s]): Marble => {
-      const p = (t * .1 + s) % 1 * 4, i = min(3, floor(p)), a = all[path(k)[i]], b = all[path(k)[i + 1]], q = p - i;
-      return [mix(a[0], b[0], q), mix(a[1], b[1], q), mix(a[2], b[2], q), .028 * sin(p / 4 * PI), 1]; })],
+    turn: sway(.35, .1), tilt: .08,
+    lines: [{ points: [...edge, edge[0]].map(([x, y]) => [x, y, 0]), width: .014, colour: 3 }, ...links.map(([a, b]): Line => ({ points: [[a[0], a[1], a[2]], [b[0], b[1], b[2]]], width: .01, colour: 3 }))],
+    at: (t) => [...all, ...sparks.map(([k, s]): Marble => { const [a, b] = links[k], p = (t * .3 + s) % 1; return [mix(a[0], b[0], p), mix(a[1], b[1], p), mix(a[2], b[2], p), .028 * sin(p * PI), 1]; })],
   };
 };
 
@@ -79,29 +104,6 @@ const abacus = (): Figure => {
       const from = w - .13 - (9 - k) * r * 2.02, to = -w + .13 + k * r * 2.02;
       return [k < n ? to : mix(from, to, ease), y(j), 0, r, [1, 0, 2, 1, 0][j]];
     })),
-  };
-};
-
-// A puzzle cube that keeps turning a layer, then finds its way back
-const cube = (): Figure => {
-  const steps = [-.585, -.195, .195, .585], all: Marble[] = [];
-  for (const x of steps) for (const y of steps) for (const z of steps) if (max(abs(x), abs(y), abs(z)) > .3) all.push([x, y, z, .172, [0, 1, 1, 2][+(x > 0) + +(y > 0) + +(z > 0)]]);
-  const there = [[1, 3, 1], [0, 0, 1], [2, 3, -1], [1, 0, -1], [0, 3, 1]], moves = [...there, ...[...there].reverse().map(([axis, layer, way]) => [axis, layer, -way])];
-  return {
-    turn: (t) => .6 + t * .16, tilt: .42,
-    at: (t) => {
-      const time = (t / 1.7) % moves.length, done = floor(time), part = min(1, (time - done) * 1.5), ease = part * part * (3 - 2 * part);
-      return all.map((m) => {
-        const p = [m[0], m[1], m[2]];
-        for (let i = 0; i <= done; i++) {
-          const [axis, layer, way] = moves[i];
-          if (abs(p[axis] - steps[layer]) > .1) continue;
-          const u = (axis + 1) % 3, v = (axis + 2) % 3, a = way * PI / 2 * (i < done ? 1 : ease), pu = p[u], pv = p[v];
-          p[u] = pu * cos(a) - pv * sin(a); p[v] = pu * sin(a) + pv * cos(a);
-        }
-        return [p[0], p[1], p[2], m[3], m[4]];
-      });
-    },
   };
 };
 
@@ -142,7 +144,7 @@ const page = (): Figure => {
 
 const marble = (): Figure => ({ at: () => [[0, -.25, 0, .42, 1]], turn: () => 0, tilt: .2, shade: 13 });
 
-export const figures = { network: network(), game: game(), tree: tree(), abacus: abacus(), cube: cube(), gears: gears(), helix: helix(), page: page(), marble: marble() };
+export const figures = { network: network(), cube: cube(), brain: brain(), abacus: abacus(), gears: gears(), helix: helix(), page: page(), marble: marble() };
 export type FigureName = keyof typeof figures;
 
 // A marble's colour is one of the ready-made shades: from `a` to `b` (blend), then paler with distance (fog)
@@ -158,7 +160,6 @@ export type Stroke = { points: [number, number][]; width: number; colour: RGB; a
 export type Shadow = { x: number; y: number; r: number; alpha: number };
 
 function smooth(p: number) { p = min(1, max(0, p)); return p * p * (3 - 2 * p); }
-const near = 5.2;
 
 // Everything to draw, for a place between two figures: p = 0 is `a`, p = 1 is `b`.
 export const scene = (a: Figure, b: Figure, p: number, t: number) => {

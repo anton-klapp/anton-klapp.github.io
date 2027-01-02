@@ -25,7 +25,7 @@ export const about = {
 // The areas, in the order they appear. The id is also the address: /games/
 // `figure` is what the marbles build for it, from src/figure.ts.
 export const areas: { id: string; name: string; text: string; figure: FigureName }[] = [
-  { id: 'games', name: 'Games', text: 'My own ideas and stories, turned into games by AI, which does all the coding and building.', figure: 'game' },
-  { id: 'learning', name: 'Learning', text: 'What if practising felt like playing? Ideas for making school subjects more fun.', figure: 'tree' },
+  { id: 'games', name: 'Games', text: 'My own ideas and stories, turned into games by AI, which does all the coding and building.', figure: 'cube' },
+  { id: 'learning', name: 'Learning', text: 'What if practising felt like playing? Ideas for making school subjects more fun.', figure: 'brain' },
   { id: 'life-science', name: 'Life science', text: 'A small side track into biology and health, made easier to grasp.', figure: 'helix' },
 ];
