@@ -14,18 +14,20 @@ const sway = (size: number, middle = 0) => (t: number) => middle + sin(t * .45) 
 const random = (seed: number) => () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
 const mix = (a: number, b: number, p: number) => a + (b - a) * p;
 
+// What the figures on the site share, so they read as one set: navy, blue and sky marbles of about .08, pale links
+// of one thickness from marble to marble, and small sparks travelling along them.
+const thin = .012;
+const link = (a: readonly number[], b: readonly number[]): Line => ({ points: [[a[0], a[1], a[2]], [b[0], b[1], b[2]]], width: thin, colour: 3 });
+const spark = (a: readonly number[], b: readonly number[], p: number): Marble => [mix(a[0], b[0], p), mix(a[1], b[1], p), mix(a[2], b[2], p), .027 * sin(p * PI), 1];
+
 const network = (): Figure => {
   const layers = [3, 5, 6, 5, 2], nodes: Marble[][] = layers.map((n, l) => [...Array(n)].map((_, k) =>
-    [(l - 2) * .53, (k - (n - 1) / 2) * .36, sin(k * 2.4 + l * 1.7) * .3, l === 4 ? .105 : .085, [0, 1, 2, 1, 0][l]]));
+    [(l - 2) * .53, (k - (n - 1) / 2) * .39, sin(k * 2.4 + l * 1.7) * .3, .085, [0, 1, 2, 1, 0][l]]));
   const pairs = nodes.slice(1).flatMap((next, l) => nodes[l].flatMap((a) => next.map((b) => [a, b] as const)));
   const all = nodes.flat(), pick = random(7), signals = [...Array(26)].map(() => [floor(pick() * pairs.length), pick()]);
   return {
-    turn: sway(.45, .25), tilt: .12,
-    lines: pairs.map(([a, b]) => ({ points: [[a[0], a[1], a[2]], [b[0], b[1], b[2]]], width: .009, colour: 3 })),
-    at: (t) => [...all, ...signals.map(([k, s]): Marble => {
-      const [a, b] = pairs[k], p = (t * .28 + s) % 1;
-      return [mix(a[0], b[0], p), mix(a[1], b[1], p), mix(a[2], b[2], p), .026 * sin(p * PI), 1];
-    })],
+    turn: sway(.4, .25), tilt: .12, shade: 1.7, lines: pairs.map(([a, b]) => link(a, b)),
+    at: (t) => [...all, ...signals.map(([k, s]) => spark(pairs[k][0], pairs[k][1], (t * .28 + s) % 1))],
   };
 };
 
@@ -34,10 +36,10 @@ const network = (): Figure => {
 type Point = [number, number, number];
 const cube = (): Figure => {
   type Bead = { at: Point; out: Point[]; colour: number };   // its place, and the sides of the cube it belongs to
-  const step = .43, tilt = .5, turn = sway(.2, .62), pace = 1.8, rows = [-1.5, -.5, .5, 1.5], beads: Bead[] = [];
+  const step = .405, tilt = .5, turn = sway(.2, .62), pace = 1.8, rows = [-1.5, -.5, .5, 1.5], beads: Bead[] = [];
   for (const x of rows) for (const y of rows) for (const z of rows) {
     const at: Point = [x, y, z], out = [0, 1, 2].filter((i) => abs(at[i]) > 1).map((i) => [0, 1, 2].map((k) => k === i ? Math.sign(at[i]) : 0) as Point);
-    if (out.length) beads.push({ at, out, colour: [[[1, 0], [2, 3]], [[3, 1], [1, 2]]][+(x > 0)][+(y > 0)][+(z > 0)] });   // one colour for each block
+    if (out.length) beads.push({ at, out, colour: [[[0, 1], [1, 2]], [[1, 2], [2, 0]]][+(x > 0)][+(y > 0)][+(z > 0)] });   // one colour for each block, never the same as its neighbours
   }
   const spin = (p: Point, i: number, a: number) => { const o = [...p] as Point, j = (i + 1) % 3, k = (i + 2) % 3; o[j] = p[j] * cos(a) - p[k] * sin(a); o[k] = p[j] * sin(a) + p[k] * cos(a); return o; };
   const moved = (m: Bead, [i, half]: number[]) => m.at[i] * half > 0;
@@ -54,14 +56,21 @@ const cube = (): Figure => {
   };
   return {
     turn, tilt,
-    at: (t) => now(t).all.map((m): Marble => [...spot(m), .112 * smooth(facing(m, t) / .9), m.colour]),
+    at: (t) => {
+      const { k, all } = now(t), c = (t / pace) % 1, round = floor(t / pace), move = moves[k];
+      const sparks = [...Array(28)].map((_, n): Marble => {   // each one travels within a half, so it is never cut off by a turn
+        const [i, j] = pairs[k][(n * 37 + round * 11) % pairs[k].length], a = all[i], b = all[j], on = moved(states[k][i], move) === moved(states[k][j], move) && facing(a, t) > .25 && facing(b, t) > .25;
+        return on ? spark(spot(a), spot(b), min(1, max(0, (c - n % 7 * .07) / .55))) : [0, 0, 0, 0, 1];
+      });
+      return [...all.map((m): Marble => [...spot(m), .086 * smooth(facing(m, t) / .9), m.colour]), ...sparks];
+    },
     lines: (t) => {
       const { k, q, all } = now(t), seen = all.map((m) => facing(m, t) > .25), spots = all.map(spot), hold = smooth(max(1 - q * 6, q * 6 - 5));
       return pairs[q < .5 ? k : k + 1].filter(([i, j]) => seen[i] && seen[j]).flatMap(([i, j]): Line[] => {
-        const a = spots[i], b = spots[j], line = (points: Point[]): Line => ({ points, width: .014, colour: 3 });
-        if (moved(states[k][i], moves[k]) === moved(states[k][j], moves[k])) return [line([a, b])];
+        const a = spots[i], b = spots[j];
+        if (moved(states[k][i], moves[k]) === moved(states[k][j], moves[k])) return [link(a, b)];
         const reach = (from: Point, to: Point) => [0, 1, 2].map((c) => mix(from[c], to[c], hold / 2)) as Point;
-        return hold > .02 ? [line([a, reach(a, b)]), line([b, reach(b, a)])] : [];
+        return hold > .02 ? [link(a, reach(a, b)), link(b, reach(b, a))] : [];
       });
     },
   };
@@ -78,24 +87,24 @@ const brain = (): Figure => {
   const below = (x: number, y: number) => y < -.2 + (x + .66) * .36 && x < .5;   // under the deep fold at the side
   const part = (x: number, y: number) => below(x, y) ? 2 : x < -.05 + y * .25 ? 0 : x < .6 ? 1 : 2;
   const gap = .205, pick = random(11), nodes: Marble[] = [], links: [Marble, Marble][] = [];
-  let way = gap; edge.forEach(([x, y], i) => { const [a, b] = edge[(i || edge.length) - 1]; way += i ? Math.hypot(x - a, y - b) : 0; if (way >= gap && (i < edge.length - 6)) { way -= gap; nodes.push([x, y, 0, .064, part(x, y)]); } });
-  for (let i = 0; i < 1500; i++) { const x = pick() * 2.2 - 1.1, y = pick() * 1.5 - .55; if (nodes.every((m) => Math.hypot(m[0] - x, m[1] - y) > gap * .95) && inside(x, y)) nodes.push([x, y, (pick() - .5) * .7, .058 + pick() * .022, part(x, y)]); }
+  let way = gap; edge.forEach(([x, y], i) => { const [a, b] = edge[(i || edge.length) - 1]; way += i ? Math.hypot(x - a, y - b) : 0; if (way >= gap && (i < edge.length - 6)) { way -= gap; nodes.push([x, y, 0, .07, part(x, y)]); } });
+  for (let i = 0; i < 1500; i++) { const x = pick() * 2.2 - 1.1, y = pick() * 1.5 - .55; if (nodes.every((m) => Math.hypot(m[0] - x, m[1] - y) > gap * .95) && inside(x, y)) nodes.push([x, y, (pick() - .5) * .7, .07 + pick() * .01, part(x, y)]); }
   // Neighbours are linked when nothing stands between them, so no links cross
-  const link = (set: Marble[], ok: (a: Marble, b: Marble) => boolean) => set.forEach((a, i) => set.slice(i + 1).forEach((b) => {
+  const join = (set: Marble[], ok: (a: Marble, b: Marble) => boolean) => set.forEach((a, i) => set.slice(i + 1).forEach((b) => {
     const x = (a[0] + b[0]) / 2, y = (a[1] + b[1]) / 2, r = Math.hypot(a[0] - b[0], a[1] - b[1]) / 2;
     if (r < gap * 1.2 && ok(a, b) && set.every((c) => c === a || c === b || Math.hypot(c[0] - x, c[1] - y) >= r)) links.push([a, b]);
   }));
-  link(nodes, (a, b) => inside((a[0] + b[0]) / 2, (a[1] + b[1]) / 2) && (below(a[0], a[1]) === below(b[0], b[1]) || a[0] > .25));
-  const small = [[0, 0], ...[...Array(9)].map((_, k) => [cos(k / 9 * TAU) * .29, sin(k / 9 * TAU) * .17])].map(([x, y]): Marble => [.69 + x, -.56 + y, 0, .054, 0]);
-  const stem = [[.25, -.55], [.3, -.72], [.35, -.89], [.39, -1.06]].map(([x, y]): Marble => [x, y, 0, .058, 1]);
-  link(small, () => true); stem.slice(1).forEach((m, i) => links.push([stem[i], m]));
+  join(nodes, (a, b) => inside((a[0] + b[0]) / 2, (a[1] + b[1]) / 2) && (below(a[0], a[1]) === below(b[0], b[1]) || a[0] > .25));
+  const small = [[0, 0], ...[...Array(9)].map((_, k) => [cos(k / 9 * TAU) * .29, sin(k / 9 * TAU) * .17])].map(([x, y]): Marble => [.69 + x, -.56 + y, 0, .062, 1]);
+  const stem = [[.25, -.55], [.3, -.72], [.35, -.89], [.39, -1.06]].map(([x, y]): Marble => [x, y, 0, .066, 0]);
+  join(small, () => true); stem.slice(1).forEach((m, i) => links.push([stem[i], m]));
   const close = (set: Marble[], to: Marble) => set.reduce((a, b) => Math.hypot(a[0] - to[0], a[1] - to[1]) < Math.hypot(b[0] - to[0], b[1] - to[1]) ? a : b);
   links.push([close(nodes, stem[0]), stem[0]], [stem[1], close(small, stem[1])], [close(nodes, small[3]), small[3]]);
   const all = [...nodes, ...small, ...stem], sparks = [...Array(22)].map(() => [floor(pick() * links.length), pick()]);
   return {
     turn: sway(.35, .1), tilt: .08,
-    lines: [{ points: [...edge, edge[0]].map(([x, y]) => [x, y, 0]), width: .014, colour: 3 }, ...links.map(([a, b]): Line => ({ points: [[a[0], a[1], a[2]], [b[0], b[1], b[2]]], width: .01, colour: 3 }))],
-    at: (t) => [...all, ...sparks.map(([k, s]): Marble => { const [a, b] = links[k], p = (t * .3 + s) % 1; return [mix(a[0], b[0], p), mix(a[1], b[1], p), mix(a[2], b[2], p), .028 * sin(p * PI), 1]; })],
+    lines: [{ points: [...edge, edge[0]].map(([x, y]) => [x, y, 0]), width: thin, colour: 3 }, ...links.map(([a, b]) => link(a, b))],
+    at: (t) => [...all, ...sparks.map(([k, s]) => spark(links[k][0], links[k][1], (t * .28 + s) % 1))],
   };
 };
 
@@ -126,13 +135,16 @@ const gears = (): Figure => {
 };
 
 const helix = (): Figure => {
-  const all: Marble[] = [], lines: Line[] = [], n = 30, R = .44;
-  for (let i = 0; i < n; i++) {
-    const y = -1.12 + i / (n - 1) * 2.24, a = i / (n - 1) * TAU * 1.55, x = R * cos(a), z = R * sin(a);
-    all.push([x, y, z, .078, 0], [-x, y, -z, .078, 1]);
-    if (i % 2 === 0) { lines.push({ points: [[x, y, z], [-x, y, -z]], width: .016, colour: 3 }); all.push([x * .3, y, z * .3, .05, 3], [-x * .3, y, -z * .3, .05, 2]); }
-  }
-  return { at: () => all, lines, turn: (t) => t * .4, tilt: .08, lean: -.3 };
+  const n = 23, R = .47, tall = 2.1, all: Marble[] = [], lines: Line[] = [], links: [Marble, Marble][] = [];
+  const strand = (side: number, colour: number) => [...Array(n)].map((_, i): Marble => { const a = i / (n - 1) * TAU * 1.5; return [side * R * cos(a), (i / (n - 1) - .5) * tall, side * R * sin(a), .08, colour]; });
+  const one = strand(1, 0), two = strand(-1, 1);
+  for (const s of [one, two]) { all.push(...s); s.slice(1).forEach((m, i) => links.push([s[i], m])); }
+  for (let i = 0; i < n; i += 2) { const a = one[i], b = two[i]; links.push([a, b]); for (const p of [.34, .66]) all.push([mix(a[0], b[0], p), a[1], mix(a[2], b[2], p), .056, 2]); }
+  const pick = random(3), sparks = [...Array(20)].map(() => [floor(pick() * (n - 1) * 2), pick()]);
+  return {
+    turn: (t) => t * .4, tilt: .08, lean: -.3, shade: .75, lines: links.map(([a, b]) => link(a, b)),
+    at: (t) => [...all, ...sparks.map(([k, s]) => spark(links[k][0], links[k][1], (t * .28 + s) % 1))],
+  };
 };
 
 const page = (): Figure => {
