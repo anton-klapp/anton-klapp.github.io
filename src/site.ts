@@ -16,8 +16,9 @@ export const site = {
 export const about = {
   title: 'About me',
   text: [
-    'Curiosity took me from molecular medicine into life science strategy, where I work as a consultant today. More recently, it has led me to AI, and to building things of my own.',
-    'It began with a game for my fiancée, and the ideas have kept coming since. This is where I share them as they take shape.',
+    'I am a strategy consultant in life science, with a background in molecular medicine.',
+    'What keeps me curious is where the field is heading, and what AI can make possible along the way.',
+    'This site is where I explore that in practice, by building games and ideas with AI.',
   ],
 };
 
@@ -25,6 +26,6 @@ export const about = {
 // `figure` is what the marbles build for it, from src/figure.ts.
 export const areas: { id: string; name: string; text: string; figure: FigureName }[] = [
   { id: 'games', name: 'Games', text: 'Small games to play in the browser, built from the first idea to the last pixel with AI.', figure: 'pawn' },
-  { id: 'learning', name: 'Learning', text: 'What if practising felt like playing? Ideas for making school subjects more fun.', figure: 'abacus' },
+  { id: 'learning', name: 'Learning', text: 'What if practising felt like playing? Ideas for making school subjects more fun.', figure: 'cradle' },
   { id: 'life-science', name: 'Life science', text: 'A small side track into biology and health, made easier to grasp.', figure: 'helix' },
 ];

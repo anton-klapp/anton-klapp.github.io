@@ -1,8 +1,8 @@
 // The marbles. Each figure is a list of marbles and lines in 3D, roughly between -1 and 1, y up.
 // `at(t)` returns the figure at a moment in seconds, so parts of it can move.
 export type Marble = [x: number, y: number, z: number, r: number, colour: number];
-export type Line = { points: [number, number, number][]; width: number; colour: number; flat?: boolean };   // flat = always faces the visitor
-export type Figure = { at: (t: number) => Marble[]; lines?: Line[]; turn: (t: number) => number; tilt?: number; lean?: number; shade?: number };
+export type Line = { points: [number, number, number][]; width: number; colour: number; flat?: boolean; front?: boolean };   // flat = always faces the visitor, front = drawn over the marbles
+export type Figure = { at: (t: number) => Marble[]; lines?: Line[] | ((t: number) => Line[]); turn: (t: number) => number; tilt?: number; lean?: number; shade?: number };
 export type RGB = [number, number, number];
 
 // Navy, blue, sky, mist, pearl
@@ -12,23 +12,6 @@ const { PI, sin, cos, sqrt, round, max, min, abs, floor } = Math, TAU = PI * 2;
 const sway = (size: number, middle = 0) => (t: number) => middle + sin(t * .45) * size;
 const random = (seed: number) => () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
 const mix = (a: number, b: number, p: number) => a + (b - a) * p;
-
-// Rings of marbles around the vertical axis, following an outline of [radius, height]
-const revolve = (outline: [number, number][], gap: number, r: number, colour: (y: number) => number): Marble[] => {
-  const out: Marble[] = [];
-  let left = 0, ring = 0;
-  outline.slice(1).forEach(([r2, y2], i) => {
-    const [r1, y1] = outline[i], long = Math.hypot(r2 - r1, y2 - y1);
-    let d = left;
-    for (; d <= long; d += gap * .9) {
-      const R = mix(r1, r2, d / long), y = mix(y1, y2, d / long), n = R < gap / 3 ? 1 : max(3, round(TAU * R / gap));
-      for (let k = 0; k < n; k++) { const a = (k + (ring % 2) / 2) / n * TAU; out.push([R * cos(a), y, R * sin(a), r, colour(y)]); }
-      ring++;
-    }
-    left = d - long;
-  });
-  return out;
-};
 
 const network = (): Figure => {
   const layers = [3, 5, 6, 5, 2], nodes: Marble[][] = layers.map((n, l) => [...Array(n)].map((_, k) =>
@@ -45,12 +28,30 @@ const network = (): Figure => {
   };
 };
 
+// A ring of n marbles that just touch each other
+const ring = (n: number, radius: number, y: number, colour: number, start = 0): Marble[] =>
+  [...Array(n)].map((_, k) => { const a = (k + start) / n * TAU; return [radius * cos(a), y, radius * sin(a), radius * sin(PI / n) * 1.02, colour]; });
+
+// As few marbles as a pawn needs: one for the head, then rings that grow towards the foot
 const pawn = (): Figure => {
-  const head: [number, number][] = [...Array(9)].map((_, i) => { const a = -PI * .36 + i / 8 * PI * .86; return [cos(a) * .35, .7 + sin(a) * .35]; });
-  const outline: [number, number][] = [[.66, -1], [.66, -.86], [.5, -.7], [.27, -.5], [.18, -.12], [.18, .14], [.4, .24], [.4, .32], [.2, .38], ...head];
-  const inside = outline.map(([r, y]): [number, number] => [max(.02, r - .1), min(y, .94)]);   // so you cannot see through it
-  const all = [...revolve(inside, .15, .1, () => 0), ...revolve(outline, .135, .069, (y) => y > .37 ? 1 : y > .16 ? 0 : y > -.68 ? 1 : 0)];
+  const inside: Marble[] = [[0, .1, 0, .24, 0], [0, -.2, 0, .24, 0], [0, -.48, 0, .33, 0], [0, -.66, 0, .4, 0]];   // so you cannot see through it
+  const all: Marble[] = [[0, .62, 0, .4, 1], ...ring(11, .36, .2, 0), ...ring(7, .235, 0, 1, .5), ...ring(7, .29, -.21, 1), ...ring(8, .4, -.47, 1, .5), ...ring(10, .59, -.8, 0), ...inside];
   return { at: () => all, turn: (t) => t * .22, tilt: .2 };
+};
+
+// A cradle of hanging marbles: one swings in, and the one at the other end answers
+const cradle = (): Figure => {
+  const n = 5, r = .168, top = .84, long = 1.12, w = 1.03, low = -.9, deep = .36, bar = .024;
+  const swing = (t: number) => { const a = .34 * cos(t * 2); return [...Array(n)].map((_, k) => {
+    const x = (k - 2) * r * 2.01, s = k === 0 ? min(0, a) : k === n - 1 ? max(0, a) : 0;
+    return [x, x + sin(s) * long, top - cos(s) * long]; }); };
+  const frame: Line[] = [-deep, deep].map((d) => ({ points: [[-w, low, d], [-w, top, d], [w, top, d], [w, low, d]], width: bar, colour: 0, front: d > 0 }));
+  frame.push(...[-w, w].map((x): Line => ({ points: [[x, low, -deep], [x, low, deep]], width: bar, colour: 0 })));
+  return {
+    turn: sway(.16, -.42), tilt: .27, shade: 4,
+    at: (t) => swing(t).map(([, x, y], k): Marble => [x, y, 0, r, k === 0 ? 0 : k === n - 1 ? 2 : 1]),
+    lines: (t) => [...swing(t).flatMap(([x, bx, by]) => [-deep, deep].map((d): Line => ({ points: [[x, top, d], [bx, by, 0]], width: .012, colour: 3 }))), ...frame],
+  };
 };
 
 const abacus = (): Figure => {
@@ -128,7 +129,7 @@ const page = (): Figure => {
 
 const marble = (): Figure => ({ at: () => [[0, -.25, 0, .42, 1]], turn: () => 0, tilt: .2, shade: 13 });
 
-export const figures = { network: network(), pawn: pawn(), abacus: abacus(), cube: cube(), gears: gears(), helix: helix(), page: page(), marble: marble() };
+export const figures = { network: network(), pawn: pawn(), cradle: cradle(), abacus: abacus(), cube: cube(), gears: gears(), helix: helix(), page: page(), marble: marble() };
 export type FigureName = keyof typeof figures;
 
 // A marble's colour is one of the ready-made shades: from `a` to `b` (blend), then paler with distance (fog)
@@ -140,7 +141,7 @@ export const shadeColour = (s: number): RGB => {
 };
 
 export type Ball = { x: number; y: number; r: number; depth: number; shade: number };
-export type Stroke = { points: [number, number][]; width: number; colour: RGB; alpha: number };
+export type Stroke = { points: [number, number][]; width: number; colour: RGB; alpha: number; front?: boolean };
 export type Shadow = { x: number; y: number; r: number; alpha: number };
 
 const smooth = (p: number) => { p = min(1, max(0, p)); return p * p * (3 - 2 * p); };
@@ -166,8 +167,8 @@ export const scene = (a: Figure, b: Figure, p: number, t: number) => {
     shadows.push({ x: x * k + .1, y: ground - z * .16, r: r * 1.5 + .24, alpha: .02 * min(1, r / .07) * mix(sa, sb, q) * min(1, 1.25 - (y - ground) * .32) });
   }
   balls.sort((m, o) => m.depth - o.depth);
-  for (const [f, v, on] of [[a, va, 1 - p * 3], [b, vb, p * 3 - 2]] as const) if (on > 0) for (const l of f.lines ?? [])
-    strokes.push({ points: l.points.map((s) => { const [x, y, z] = v(s[0], s[1], s[2], l.flat), k = near / (near - z); return [x * k, y * k]; }), width: l.width, colour: colours[l.colour], alpha: smooth(on) });
+  for (const [f, v, on] of [[a, va, 1 - p * 3], [b, vb, p * 3 - 2]] as const) if (on > 0) for (const l of (typeof f.lines === 'function' ? f.lines(t) : f.lines) ?? [])
+    strokes.push({ points: l.points.map((s) => { const [x, y, z] = v(s[0], s[1], s[2], l.flat), k = near / (near - z); return [x * k, y * k]; }), width: l.width, colour: colours[l.colour], alpha: smooth(on), front: l.front });
   return { balls, shadows, strokes };
 };
 
