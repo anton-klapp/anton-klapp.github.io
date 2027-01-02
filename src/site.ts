@@ -17,8 +17,8 @@ export const about = {
   title: 'About me',
   text: [
     'I am a strategy consultant in life science, with a background in molecular medicine.',
-    'What keeps me curious is where the field is heading, and what AI can make possible along the way.',
-    'Here I follow whatever has caught my interest, and see how far AI can carry an idea from a first thought to something real.',
+    'What keeps me curious is where the field is heading, what AI can make possible, and how I can use it to bring my own ideas to life.',
+    'Here I follow whatever has caught my interest, and see how far AI can take it.',
   ],
 };
 

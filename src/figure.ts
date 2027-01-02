@@ -30,9 +30,9 @@ const network = (): Figure => {
 
 // A pawn in outline: small marbles where its rings and its sides meet
 const pawn = (): Figure => {
-  const head = [-1, -.36, .22, .82].map((a): number[] => [.38 * cos(a), .61 + .38 * sin(a), .052, 1]);
-  const outline = [[.64, -1, .066, 0], [.57, -.76, .062, 0], [.34, -.5, .056, 1], [.2, -.16, .05, 1], [.37, .12, .056, 0], ...head];
-  const n = 8, top: Marble = [0, .99, 0, .056, 1], point = ([R, y]: number[], k: number): [number, number, number] => [R * cos(k / n * TAU), y, R * sin(k / n * TAU)];
+  const head = [-1, -.36, .22, .82].map((a): number[] => [.38 * cos(a), .61 + .38 * sin(a), .068, 1]);
+  const outline = [[.64, -1, .084, 0], [.57, -.74, .08, 0], [.34, -.47, .072, 1], [.21, -.14, .064, 1], [.38, .12, .072, 0], ...head];
+  const n = 8, top: Marble = [0, .99, 0, .07, 1], point = ([R, y]: number[], k: number): [number, number, number] => [R * cos(k / n * TAU), y, R * sin(k / n * TAU)];
   const all = [...outline.flatMap((o) => [...Array(n)].map((_, k): Marble => [...point(o, k), o[2], o[3]])), top], lines: Line[] = [];
   for (const o of outline) lines.push({ points: [...Array(n + 1)].map((_, k) => point(o, k)), width: .01, colour: 3 });
   for (let k = 0; k < n; k++) lines.push({ points: [...outline.map((o) => point(o, k)), [0, .99, 0]], width: .01, colour: 3 });
@@ -46,13 +46,13 @@ const book = (): Figure => {
   const edge = (path: number[][], r: number, c: number): Marble[] => [...[-d, d].flatMap((z) => path.slice(1).map(([x, y]): Marble => [x, y, z, r, c])), ...[...Array(7)].map((_, k): Marble => [path[n - 1][0], path[n - 1][1], -d + (k + 1) / 4 * d, r, c])];
   const sides = (path: number[][]): Line[] => [{ points: [...path.map(([x, y]): [number, number, number] => [x, y, -d]), ...[...path].reverse().map(([x, y]): [number, number, number] => [x, y, d])], width, colour }];
   const pages = [leaf(.1, .55), leaf(PI - .1, -.55)], rows = [1, 2, 3, 4, 5].map((k) => [-d + k / 3 * d, k === 5 ? 5 : 8]);
-  const still: Marble[] = [...pages.flatMap((p) => edge(p, .05, 0)), ...[...Array(9)].map((_, k): Marble => [0, low, -d + k / 4 * d, .05, 0]),
-    ...pages.flatMap((p) => rows.flatMap(([z, end], k) => p.slice(2, end).flatMap(([x, y], i): Marble[] => (i + k) % 3 ? [] : [[x, y, z, .036, 2]])))];
+  const still: Marble[] = [...pages.flatMap((p) => edge(p, .062, 0)), ...[...Array(9)].map((_, k): Marble => [0, low, -d + k / 4 * d, .062, 0]),
+    ...pages.flatMap((p) => rows.flatMap(([z, end], k) => p.slice(2, end).flatMap(([x, y], i): Marble[] => (i + k) % 3 ? [] : [[x, y, z, .046, 2]])))];
   const ruled: Line[] = [...pages.flatMap(sides), ...pages.flatMap((p) => rows.map(([z, end]): Line => ({ points: p.slice(2, end).map(([x, y]) => [x, y, z]), width, colour })))];
   const turned = (t: number) => smooth((t * .2 % 1) * 1.35 - .1), page = (q: number) => leaf(mix(.1, PI - .1, q), mix(.55, -.55, q), .55 * sin(q * PI));
   return {
     turn: sway(.22, -.3), tilt: .55,
-    at: (t) => { const q = turned(t); return [...still, ...edge(page(q), .046 * min(1, q * 12, (1 - q) * 12), 1)]; },   // gone while it lies flat, so it can start over unseen
+    at: (t) => { const q = turned(t); return [...still, ...edge(page(q), .058 * min(1, q * 12, (1 - q) * 12), 1)]; },   // gone while it lies flat, so it can start over unseen
     lines: (t) => [...ruled, ...sides(page(turned(t)))],
   };
 };
