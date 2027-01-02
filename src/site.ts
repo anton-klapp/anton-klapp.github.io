@@ -17,8 +17,8 @@ export const about = {
   title: 'About me',
   text: [
     'I am a strategy consultant in life science, with a background in molecular medicine.',
-    'AI may change almost everything, from how we research, learn and teach science to who gets to build a game.',
-    'That fascinates me, and this is where I put my own thoughts and ideas to the test. Let’s see where it takes me. You are welcome to follow along.',
+    'I am curious by nature, and the rise of AI means I can now explore ideas I could never have built on my own.',
+    'This site brings the three together: my background, my curiosity and AI. It is where I try things out and share what comes of it, and you are welcome to follow along.',
   ],
 };
 
