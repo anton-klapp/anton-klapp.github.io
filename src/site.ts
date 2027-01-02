@@ -16,8 +16,8 @@ export const site = {
 export const about = {
   title: 'About me',
   text: [
-    'I am a life science strategy consultant with a background in molecular medicine, and curious about where life science and AI meet.',
-    'Here I build games and ideas with AI, learn as I go, and share what comes out of it. You are very welcome to follow along.',
+    'I am a strategy consultant specialising in life science, with a background in molecular medicine. I am especially curious about how the field is evolving, and what AI can make possible.',
+    'This site is where I put that curiosity into practice. I build games and ideas with AI, and share them here for others to try. If something sparks a thought, I would love to hear from you.',
   ],
 };
 
